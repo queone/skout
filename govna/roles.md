@@ -5,7 +5,6 @@ This file defines Operator and Director ownership. `AGENTS.md` is authoritative.
 ## Assignment
 
 - Treat the person in the session as the Director.
-- Keep the two-role model closed until first-class delegated review exists.
 
 ## Operator Rules
 
@@ -13,7 +12,6 @@ This file defines Operator and Director ownership. `AGENTS.md` is authoritative.
 
 - Own authorized edits, mechanical repository work, tests, and reference integrity.
 - Follow validation and Package rules in `AGENTS.md` and `govna/build-release.md`.
-- Execute a release command only under `AGENTS.md` `### Agent Release`.
 
 ### Review and verification
 
@@ -31,14 +29,19 @@ This file defines Operator and Director ownership. `AGENTS.md` is authoritative.
 - Search for stale references after renames, moves, or deletions.
 - Check that current evidence shows `./build.sh` passed when the change touches code or build-relevant files.
 - Run each acceptance test in the active AC when its current disposition is unavailable.
+- Run a check before reporting instead of listing it under `Not checked` when current authorization allows it.
 - State why an unexercised acceptance test was only reasoned about when its labels do not explain it.
 
 - Report each of `Verified`, `Red-teamed`, and `Not checked` that has items as a distinct completion section.
+- List under `Not checked` only a check that needs a Director action or a new Director authorization.
+- Name that Director action or authorization in each `Not checked` item.
 - Keep each independently useful self-review item distinct.
 - Place a sole self-review item on its heading line.
 - Use terse flat bullets for multiple self-review items.
 - Omit a self-review section that has no items.
 - Treat implementation without self-review evidence as incomplete.
+
+Note: checks the Operator runs itself include a read-only command, a file inspection, or a render check that current authorization covers.
 
 ### Acceptance criteria (AC) handling
 
@@ -63,7 +66,3 @@ This file defines Operator and Director ownership. `AGENTS.md` is authoritative.
 - Do not set backlog priority.
 - Do not approve the roadmap.
 - Surface trade-offs and ambiguities to the director rather than resolving them silently.
-
-## Caveat
-
-This model assumes the Operator can hold both creation and review across long horizons without colluding with itself. If standards slip or obvious issues are missed, do not reshuffle roles — give the Operator better tools (persistent docs, checklists, contract docs) and tighter scope.

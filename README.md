@@ -142,4 +142,4 @@ Requires Go 1.27.2 or newer.
 
 ## Governance
 
-See [AGENTS.md](AGENTS.md) for repository rules and [govna/operator-contract-rationale.md](govna/operator-contract-rationale.md) for their design rationale.
+See [AGENTS.md](AGENTS.md) for repository rules.
