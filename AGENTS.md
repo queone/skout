@@ -101,8 +101,8 @@ Note: an agent cannot see the terminal width, so a terminal narrower than 120 co
 
 - Treat AGENTS.md as the active operating contract for this repository.
 - Read `govna/roles.md` before the first substantive govna-governed action of a session.
-- State "Govna contract loaded." before the first substantive govna-governed action of a session, and only after internalizing AGENTS.md.
-- Run `govna version` once per session, right after the "Govna contract loaded." line.
+- State `Govna <canon_version> loaded.` from `govna/metadata.txt` before the first substantive govna-governed action of a session, and only after internalizing AGENTS.md.
+- Run `govna version` once per session, right after the `Govna <canon_version> loaded.` line.
 - Compare the canon version it prints with `canon_version` in `govna/metadata.txt`.
 - Run `govna audit --check` once when the installed canon version is newer.
 - Recommend `govna audit` to the Director only when that check exits `3`.
