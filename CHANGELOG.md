@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.16.3 | move skout governance from Govna to gavel |
 | 0.16.2 | AC42 adopt Govna governance files v0.109.0 |
 | 0.16.1 | AC41 adopt Govna governance files v0.108.0 |
 | 0.16.0 | AC40 skout st reports when a newer skout release exists |

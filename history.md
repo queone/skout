@@ -2,6 +2,19 @@
 
 > One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.16.3
+
+Changed:
+- The Product Direction paragraph moves from `plan.md` to `arch.md`, so settled design holds the product goal.
+- `plan.md` keeps only `## Ideas To Explore`, with the highest IE number and `### Deferred` and `### Open`
+  lists.
+- The documentation tests check for Product Direction in `arch.md` and for the new `plan.md` layout.
+
+Decisions:
+- The Director moved skout from Govna to `gavel`, so the shared contract, guides, and `build.sh` come
+  from `gavel`.
+- Users see no change, so the release is a PATCH.
+
 ## v0.16.0
 
 Added:

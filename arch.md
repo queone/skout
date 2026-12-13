@@ -74,9 +74,16 @@ The application uses SQLite schema version 7, whose `yahoo_leagues` columns reco
 
 The resolved module graph contains `github.com/hashicorp/golang-lru/v2 v2.0.7` under MPL-2.0 through `modernc.org/libc`. It is absent from production and project-test package closures because it belongs to upstream compiler, generator, and dependency-test machinery. Reevaluate it before vendoring dependencies or distributing a module cache.
 
+## Product Direction
+
+Build a fast, read-only fantasy baseball advisor that combines a public Yahoo league with trustworthy
+MLB and analytical context, keeps complete usable data locally, and presents decisions clearly in
+the terminal.
+
 ## Governance Files
 
-- `AGENTS.md`: repository operating contract.
+- `AGENTS.md`: repository operating contract, from `gavel`.
 - `plan.md`: product direction and ideas.
-- `govna/development-cycle.md`: governed development lifecycle.
+- `govna/ac-template.md`: written change plan (AC) format.
 - `govna/build-release.md`: build and release contract.
+- `govna/development-guidelines.md`: code conventions.
