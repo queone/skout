@@ -1,5 +1,9 @@
 # AGENTS.md
 
+`gavel` v0.16.0 owns the text above `## Project Rules` in `AGENTS.md`, the text above
+`## Project Practices` in guides, and all of `build.sh`. Update these only with `gavel update`.
+Report faults in the `gavel` repository. Edit local sections below those headings here.
+
 ## Roles
 
 - Treat the person in the session as the Director.
@@ -19,7 +23,7 @@
 - Write every AC, report, and doc in simple language, and explain each term from this file the first time.
 - Handle a small, bounded, low-risk change directly once the Director asks for it.
 - Treat the Director's request as the edit boundary of a direct change.
-- Write an AC, the change's written plan, in `govna/ac<N>-<slug>.md` for every other change.
+- Write an AC, the change's written plan, in `gavel/ac<N>-<slug>.md` for every other change.
 - Require an AC for architecture, schema, dependency, security, migration, external-integration, destructive,
   governance, CI, or release decisions.
 - Treat a request for a change that needs an AC as approval to write that AC.
@@ -83,7 +87,7 @@
 ## Release
 
 - Prepare a release when the Director sends `Package`, `pack`, or `prep` alone as a command.
-- Follow step 1 of `govna/build-release.md` `## Pre-Release Checklist` to prepare it.
+- Follow step 1 of `gavel/build-release.md` `## Pre-Release Checklist` to prepare it.
 - Report the lines that prep prints, with `<reason>` filled in.
 - Use a version above the latest tag: PATCH for a change users cannot see, MINOR for one they can.
 - Treat `rel` or `release`, sent as a command, as approval to run the whole release once, children first.
@@ -118,13 +122,13 @@
 - Review the work yourself, and say so in the report, when `parle` is missing or fails.
 - When the Director sends `consult` as a command, start one more review exchange on the work the message concerns.
 
-## Govna Files
+## Gavel Files
 
-- Use `govna/ac-template.md` for the AC's format and its size rules.
-- Use `govna/build-release.md` for build checks, release steps, and the `CHANGELOG.md` and `history.md` formats.
-- Use `govna/development-guidelines.md` for code conventions.
-- Read `govna/children.md` while `govna/children.txt` names a child; for a first child, read `gavel`'s
-  `canon/govna/children.md`.
+- Use `gavel/ac-template.md` for the AC's format and its size rules.
+- Use `gavel/build-release.md` for build checks, release steps, and the `CHANGELOG.md` and `history.md` formats.
+- Use `gavel/development-guidelines.md` for code conventions.
+- Read `gavel/children.md` while `gavel/children.txt` names a child; for a first child, read `gavel`'s
+  `canon/gavel/children.md`.
 
 ## Project Rules
 

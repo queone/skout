@@ -2,6 +2,12 @@
 
 > One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.16.4
+
+Changed:
+- `arch.md` now describes `plan.md` as a list of ideas to explore.
+  The product direction stays in `arch.md`.
+
 ## v0.16.3
 
 Changed:

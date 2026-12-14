@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.16.4 | AC43 Move guides to gavel v0.16.0 and correct the plan description |
 | 0.16.3 | move skout governance from Govna to gavel |
 | 0.16.2 | AC42 adopt Govna governance files v0.109.0 |
 | 0.16.1 | AC41 adopt Govna governance files v0.108.0 |

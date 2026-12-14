@@ -30,13 +30,13 @@ _build_probe_dir=''
 
 # A color sequence is emitted only when color is both enabled (NO_COLOR unset, TERM != dumb, stdout a TTY) and 256-color capable (COLORTERM
 # truecolor/24bit, or TERM containing 256color). Computed once. The TTY signal
-# is injectable via GOVNA_FORCE_TTY (1/0) for tests, since no PTY is used.
+# is injectable via GAVEL_FORCE_TTY (1/0) for tests, since no PTY is used.
 _color_init() {
   _color_on=1
   [ -n "${NO_COLOR:-}" ] && _color_on=0
   [ "${TERM:-}" = "dumb" ] && _color_on=0
-  if [ -n "${GOVNA_FORCE_TTY:-}" ]; then
-    [ "${GOVNA_FORCE_TTY}" = "1" ] || _color_on=0
+  if [ -n "${GAVEL_FORCE_TTY:-}" ]; then
+    [ "${GAVEL_FORCE_TTY}" = "1" ] || _color_on=0
   elif [ ! -t 1 ]; then
     _color_on=0
   fi
@@ -263,7 +263,7 @@ EOF
   fi
 
   _build_install_temps=()
-  _build_owned_dir=$(mktemp -d "$(_tmp_root)/govna-go-build.XXXXXX") || {
+  _build_owned_dir=$(mktemp -d "$(_tmp_root)/gavel-go-build.XXXXXX") || {
     printf 'build: create owned temporary directory failed\n' >&2
     return 1
   }
@@ -528,7 +528,7 @@ _is_strict_stable_semver() { # $1=version -> success when MAJOR.MINOR.PATCH
 _validate_utility_version_output() { # $1=binary $2=utility ID $3=declared version
   local binary="$1" utility_id="$2" declared="$3" probe_root probe_dir rc actual
   probe_root="${_build_owned_dir:-$(_tmp_root)}"
-  probe_dir=$(mktemp -d "$probe_root/govna-version.XXXXXX") || {
+  probe_dir=$(mktemp -d "$probe_root/gavel-version.XXXXXX") || {
     printf 'utility %s: create version probe workspace: check temporary-directory permissions and retry\n' "$utility_id" >&2
     return 1
   }
@@ -599,7 +599,7 @@ _validate_utility_help_output() { # $1=binary $2=utility ID $3=declared version
     return 1
   fi
   probe_root="${_build_owned_dir:-$(_tmp_root)}"
-  probe_dir=$(mktemp -d "$probe_root/govna-help.XXXXXX") || {
+  probe_dir=$(mktemp -d "$probe_root/gavel-help.XXXXXX") || {
     printf 'utility %s: create help probe workspace: check temporary-directory permissions and retry\n' "$utility_id" >&2
     return 1
   }
@@ -705,7 +705,7 @@ _install_validated_utility() { # $1=compiled $2=destination $3=utility ID
     printf 'utility %s: installed destination must be absent or a regular file: %s\n' "$utility_id" "$output" >&2
     return 1
   fi
-  install_tmp=$(mktemp "$(dirname "$output")/.govna-install-$utility_id.XXXXXX") || {
+  install_tmp=$(mktemp "$(dirname "$output")/.gavel-install-$utility_id.XXXXXX") || {
     printf 'utility %s: create adjacent installation staging file failed: %s\n' "$utility_id" "$(dirname "$output")" >&2
     return 1
   }
@@ -724,7 +724,7 @@ _sandbox_cache_writable() { # $1=dir
   local dir="$1" rc=0
   case "$dir" in /*) ;; *) return 1 ;; esac
   mkdir -p -- "$dir" 2>/dev/null || return 1
-  _build_probe_dir=$(mktemp -d "$dir/.govna-probe.XXXXXX" 2>/dev/null) || { _build_probe_dir=''; return 1; }
+  _build_probe_dir=$(mktemp -d "$dir/.gavel-probe.XXXXXX" 2>/dev/null) || { _build_probe_dir=''; return 1; }
   { : >"$_build_probe_dir/probe"; } 2>/dev/null || rc=1
   rm -rf -- "$_build_probe_dir" 2>/dev/null || rc=1
   [ "$rc" -ne 0 ] || _build_probe_dir=''
@@ -896,7 +896,7 @@ rel_run() {
   local tag="$1" message="$2" rc=0 cleanup_rc=0 temp_root
   _build_install_temps=()
   temp_root=$(_release_temp_root release) || return 1
-  _build_owned_dir=$(mktemp -d "$temp_root/govna-go-release.XXXXXX") || {
+  _build_owned_dir=$(mktemp -d "$temp_root/gavel-go-release.XXXXXX") || {
     _failure 'release: create invocation-owned temporary directory failed'
     return 1
   }
@@ -1107,7 +1107,7 @@ EOF
 prep_run() {
   local dry="$1" version="$2" message="$3" rc=0 cleanup_rc=0 temp_root
   temp_root=$(_release_temp_root prep) || return 1
-  _prep_owned_dir=$(mktemp -d "$temp_root/govna-go-prep.XXXXXX") || {
+  _prep_owned_dir=$(mktemp -d "$temp_root/gavel-go-prep.XXXXXX") || {
     printf 'prep: create invocation-owned temporary directory failed\n' >&2
     return 1
   }
@@ -1628,19 +1628,19 @@ _children_fail() {
   printf 'build: %s\n' "$1" >&2
 }
 
-# _children_validate checks govna/children.txt: the govna-children-v1 header,
+# _children_validate checks gavel/children.txt: the gavel-children-v1 header,
 # a final newline, and unique, byte-sorted, slash-normalized relative paths.
 _children_validate() { # $1=registry
   local registry="$1" first=1 previous='' entry rest part named
   if [ ! -s "$registry" ] || [ -n "$(tail -c 1 "$registry")" ]; then
-    _children_fail "$registry: require the govna-children-v1 header and a final newline"
+    _children_fail "$registry: require the gavel-children-v1 header and a final newline"
     return 1
   fi
   while IFS= read -r entry; do
     if [ "$first" -eq 1 ]; then
       first=0
-      [ "$entry" = govna-children-v1 ] || {
-        _children_fail "$registry: first line must be govna-children-v1"
+      [ "$entry" = gavel-children-v1 ] || {
+        _children_fail "$registry: first line must be gavel-children-v1"
         return 1
       }
       continue
@@ -1691,7 +1691,7 @@ _children_run_build() { # $1=child directory
 # parent build. The arguments name the stack's build tooling, which must match
 # the child's copy byte for byte.
 _build_children() { # $@=tooling paths
-  local registry='govna/children.txt'
+  local registry='gavel/children.txt'
   [ -e "$registry" ] || return 0
   _children_validate "$registry" || return 1
   local parent child entry file first=1 entries=()
@@ -1739,10 +1739,10 @@ _build_children() { # $@=tooling paths
 }
 
 # _children_dirs prints "<entry><TAB><directory>" for each declared child,
-# after validating govna/children.txt. A missing child folder fails, since an
+# after validating gavel/children.txt. A missing child folder fails, since an
 # override into it could not be matched.
 _children_dirs() { # $1=build|prep|release
-  local registry='govna/children.txt' entry dir first=1
+  local registry='gavel/children.txt' entry dir first=1
   [ -e "$registry" ] || return 0
   _children_validate "$registry" || return 1
   while IFS= read -r entry; do
@@ -1799,15 +1799,15 @@ EOF
 # Flags bare AC, AT, and IE identifiers in governed Markdown outside the places
 # that the AGENTS.md bare-identifier rules allow. Governed Markdown is the root
 # AGENTS.md, README.md, arch.md, plan.md, history.md, and CHANGELOG.md, plus
-# every Markdown file under govna/. A link counts by its own path. Every other
+# every Markdown file under gavel/. A link counts by its own path. Every other
 # Markdown file is outside the scan. A child repository gets no allowance, as
 # its parent's AGENTS.md requires. Part numbers are not scanned because canon
 # defines no written form for them.
 
-# _bare_id_is_child succeeds when AGENTS.md is the Govna child pointer, whose
+# _bare_id_is_child succeeds when AGENTS.md is the gavel child pointer, whose
 # sentence sits under the heading; a quote of it lower down does not count.
 _bare_id_is_child() {
-  [ -f AGENTS.md ] && head -n 3 AGENTS.md | LC_ALL=C grep -q '^This repository is a Govna child repository\.'
+  [ -f AGENTS.md ] && head -n 3 AGENTS.md | LC_ALL=C grep -q '^This repository is a gavel child repository\.'
 }
 
 # _list_files prints each tracked or unignored path that matches the glob,
@@ -1825,14 +1825,14 @@ _list_files() { # $1=glob
 # _bare_id_scan prints one "<path>:<line>: bare identifier <ID>; ..." line per
 # finding in the current repository and fails only when a file cannot be read.
 _bare_id_scan() {
-  local child=0 rel ac_doc='^govna/ac[0-9]+-[^/]+\.md$' files=()
+  local child=0 rel ac_doc='^gavel/ac[0-9]+-[^/]+\.md$' files=()
   if _bare_id_is_child; then child=1; fi
   while IFS= read -r -d '' rel; do
     rel="${rel#./}"
     [ -f "$rel" ] || continue
     case "$rel" in tests/fixtures/* | testdata/* | */testdata/*) continue ;; esac
     case "$rel" in
-      AGENTS.md | README.md | arch.md | plan.md | history.md | CHANGELOG.md | govna/*) ;;
+      AGENTS.md | README.md | arch.md | plan.md | history.md | CHANGELOG.md | gavel/*) ;;
       *) continue ;;
     esac
     if [ "$child" -eq 0 ]; then
@@ -1866,7 +1866,7 @@ _bare_id_scan() {
       plan = 0
       if (!child) {
         line = strip_historical(line)
-        template = (path == "govna/ac-template.md")
+        template = (path == "gavel/ac-template.md")
         plan = (path == "plan.md")
       }
       rest = line
@@ -1887,7 +1887,7 @@ _bare_id_scan() {
 
 # _bare_id_check runs the scan as one build or prep step and fails on a finding.
 _bare_id_check() {
-  local findings count places='identifiers belong only in CHANGELOG.md and govna/ac<N>-<slug>.md, AC and AT also in govna/ac-template.md, IE also in plan.md'
+  local findings count places='identifiers belong only in CHANGELOG.md and gavel/ac<N>-<slug>.md, AC and AT also in gavel/ac-template.md, IE also in plan.md'
   printf '%s\n' "$(yel7 '==> Check markdown for bare AC, AT, and IE identifiers')"
   findings=$(_bare_id_scan) || {
     printf 'bare identifier scan: reading Markdown failed; make every listed Markdown file readable and retry\n' >&2
@@ -1983,7 +1983,7 @@ _plan_scan() {
         sub(/^[ \t]*/, "", rest)
         sub(/^[-*+] /, "", rest)
         sub(/^IE[0-9]+: /, "", rest)
-        if (index(rest, " ") && rest !~ /^→ govna\/ac[0-9]+-[^ ]+\.md$/)
+        if (index(rest, " ") && rest !~ /^→ gavel\/ac[0-9]+-[^ ]+\.md$/)
           problem(FNR, "line has " chars " characters; wrap it at a space within 110 characters")
       }
       if ($0 ~ /→[ \t]*$/) problem(FNR, "line ends with →; keep → and its pointer path on one line")
@@ -2183,7 +2183,7 @@ _prep_apply_changelog_insert() { # $1=path $2=vstripped $3=message
 # --- end CHANGELOG checks ---
 
 # --- AC cleanup (one fragment in every build script) ---
-# Parses AC references from the release message, selects one govna/ac<N>-*.md
+# Parses AC references from the release message, selects one gavel/ac<N>-*.md
 # file per reference, and deletes the selected files. A function that fails
 # prints why and returns non-zero.
 
@@ -2194,11 +2194,11 @@ _prep_parse_ac_refs() { # $1=message -> sorted unique AC numbers, one per line
     LC_ALL=C grep -oE '(^|[^A-Za-z0-9_])AC[0-9]+([^A-Za-z0-9_]|$)' | LC_ALL=C tr -cd '0-9\n' | LC_ALL=C sort -n -u || true
 }
 
-_prep_find_ac_files() { # $1=root $2=acnums -> sorted govna/ac<N>-*.md paths
+_prep_find_ac_files() { # $1=root $2=acnums -> sorted gavel/ac<N>-*.md paths
   local root="$1" acnums="$2"
   [ -n "$acnums" ] || return 0
   local f name num
-  for f in "$root"/govna/ac*.md; do
+  for f in "$root"/gavel/ac*.md; do
     [ -f "$f" ] || continue
     name=$(basename "$f")
     [ "$name" = "ac-template.md" ] && continue
@@ -2225,7 +2225,7 @@ _prep_validate_ac_selection() { # $1=root $2=acnums $3=acfiles
 $acfiles
 EOF
     if [ "$count" -ne 1 ]; then
-      printf 'prep: AC%s must select exactly one govna/ac%s-*.md file; found %d\n' "$number" "$number" "$count" >&2
+      printf 'prep: AC%s must select exactly one gavel/ac%s-*.md file; found %d\n' "$number" "$number" "$count" >&2
       return 1
     fi
   done <<EOF

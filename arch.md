@@ -83,7 +83,7 @@ the terminal.
 ## Governance Files
 
 - `AGENTS.md`: repository operating contract, from `gavel`.
-- `plan.md`: product direction and ideas.
-- `govna/ac-template.md`: written change plan (AC) format.
-- `govna/build-release.md`: build and release contract.
-- `govna/development-guidelines.md`: code conventions.
+- `plan.md`: ideas to explore.
+- `gavel/ac-template.md`: written change plan (AC) format.
+- `gavel/build-release.md`: build and release contract.
+- `gavel/development-guidelines.md`: code conventions.

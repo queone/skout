@@ -1,7 +1,7 @@
-Copy this file to `govna/ac<N>-<slug>.md`.
+Copy this file to `gavel/ac<N>-<slug>.md`.
 Use a kebab-case slug and a `# AC<N> Title` heading that names the concrete outcome.
 
-Set `N` to one above the highest AC number in `govna/` or `git log --all --pretty=%B`.
+Set `N` to one above the highest AC number in `gavel/` or `git log --all --pretty=%B`.
 Count every reference because release-prep deletions do not reset numbering.
 
 Size each section to the change: a small fix needs a few lines, not every prompt below.
