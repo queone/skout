@@ -2,6 +2,23 @@
 
 > One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.17.0
+
+Changed:
+- The store lets one write transaction run at a time, so a second write waits.
+  Before, two overlapping writes on the shared connection made the second fail with
+  "cannot start a transaction within a transaction", and `matchup` sometimes failed.
+- A store test holds one transaction open while a second starts, and checks that the second waits.
+
+Decisions:
+- The Director put the store fix in scope, because the full build runs a test that failed at random on this
+  bug, about 1 run in 11.
+- Users can see the fix, so the release is a MINOR.
+
+Risks:
+- Reads outside a write transaction still use the shared connection, so they can see uncommitted rows.
+- `Close` does not wait for an open transaction.
+
 ## v0.16.4
 
 Changed:

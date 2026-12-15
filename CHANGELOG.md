@@ -3,6 +3,7 @@
 | Version | Summary |
 |---------|---------|
 | Unreleased | |
+| 0.17.0 | AC44 adopt gavel v0.33.1 and fix overlapping store transactions |
 | 0.16.4 | AC43 Move guides to gavel v0.16.0 and correct the plan description |
 | 0.16.3 | move skout governance from Govna to gavel |
 | 0.16.2 | AC42 adopt Govna governance files v0.109.0 |

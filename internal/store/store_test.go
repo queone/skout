@@ -376,3 +376,47 @@ func schemaSnapshot(t *testing.T, conn *sql.Conn) []string {
 	}
 	return result
 }
+
+func TestStoreImmediateWaitsForAnOpenTransaction(t *testing.T) {
+	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "skout.db"), testClock{time.Unix(2_000_000_000, 0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+
+	result := make(chan error, 1)
+	secondRan := false
+	var earlyErr error
+	returnedEarly := false
+	err = database.immediate("first", func(context.Context, sqlExecutor) error {
+		go func() {
+			result <- database.immediate("second", func(context.Context, sqlExecutor) error {
+				secondRan = true
+				return nil
+			})
+		}()
+		select {
+		case earlyErr = <-result:
+			returnedEarly = true
+		case <-time.After(time.Second):
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("first transaction: %v", err)
+	}
+	if returnedEarly {
+		t.Fatalf("second transaction returned while the first was open: %v", earlyErr)
+	}
+	select {
+	case err := <-result:
+		if err != nil {
+			t.Fatalf("second transaction after the first: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("second transaction still waiting after the first ended")
+	}
+	if !secondRan {
+		t.Fatal("second transaction body did not run")
+	}
+}

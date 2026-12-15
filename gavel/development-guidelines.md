@@ -33,7 +33,7 @@ Keep repo-specific practices in `## Project Practices`; the shared text above it
 - Keep `Usage` and `Options` in every utility.
 - Keep `Commands` only in a multi-command utility.
 - Keep `Examples` last when present.
-- Move `Overview` and `Notes` content to the README.
+- Move help `Overview` content to the README and `Notes` content to `arch.md` Behavior.
 - Keep a utility README's `### Usage` text block byte-equal to the utility's plain help output.
 - Emit no escape sequence when output is not a color terminal.
 - Describe each command by what it reads or writes.

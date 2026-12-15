@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -38,6 +39,8 @@ type Store struct {
 	path  string
 	clock Clock
 	guard *DatabaseGuard
+	// txMu lets one immediate transaction run at a time on the shared connection.
+	txMu sync.Mutex
 }
 
 // DatabasePath resolves the production database path without creating it.
@@ -206,6 +209,8 @@ type sqlExecutor interface {
 }
 
 func (store *Store) immediate(operation string, body func(context.Context, sqlExecutor) error) error {
+	store.txMu.Lock()
+	defer store.txMu.Unlock()
 	ctx := context.Background()
 	if _, err := store.conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
 		return operationError("begin "+operation, store.path, err)
