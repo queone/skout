@@ -7,6 +7,7 @@ import (
 )
 
 func TestFantasyEnumsNormalizationAndUnknownPreservation(t *testing.T) {
+	t.Parallel()
 	for input, want := range map[string]ScoringType{
 		"rotisserie": ScoringRotisserie, "roto": ScoringRotisserie,
 		"head-to-head": ScoringHeadToHead, "head": ScoringHeadToHead,
@@ -24,6 +25,7 @@ func TestFantasyEnumsNormalizationAndUnknownPreservation(t *testing.T) {
 }
 
 func TestRichFantasyRecordsRoundTripIndicatorsAndLogs(t *testing.T) {
+	t.Parallel()
 	yahoo, mlbam := int64(7), int64(70)
 	player := StoredFantasyPlayer{YahooPlayerID: &yahoo, MLBAMID: &mlbam, Name: "Ada Hitter", Role: "B", GameIndicator: GameIndicator{Kind: GameIndicatorBattingOrder, Order: 3}, Batting: [7]float64{100, .350, 20, 5, 18, 3, .280}}
 	payload, err := json.Marshal(player)
@@ -44,6 +46,7 @@ func TestRichFantasyRecordsRoundTripIndicatorsAndLogs(t *testing.T) {
 }
 
 func TestFantasyNameDateAndRosterHelpers(t *testing.T) {
+	t.Parallel()
 	if got := CleanFantasyTeamName(" 💎 New York ⚾ "); got != "New York" {
 		t.Fatalf("clean name=%q", got)
 	}
@@ -63,6 +66,7 @@ func TestFantasyNameDateAndRosterHelpers(t *testing.T) {
 }
 
 func TestFantasyOrderingIsDeterministic(t *testing.T) {
+	t.Parallel()
 	teams := []FantasyTeam{{TeamKey: "l.t.2"}, {TeamKey: "l.t.1"}}
 	SortFantasyTeams(teams)
 	if got := []string{teams[0].TeamKey, teams[1].TeamKey}; !reflect.DeepEqual(got, []string{"l.t.1", "l.t.2"}) {

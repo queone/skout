@@ -17,6 +17,7 @@ const (
 )
 
 func TestEmbeddedGlossaryPreservesFrozenSemanticData(t *testing.T) {
+	t.Parallel()
 	entries, err := EmbeddedEntries()
 	if err != nil {
 		t.Fatalf("EmbeddedEntries() error = %v", err)
@@ -51,6 +52,7 @@ func TestEmbeddedGlossaryPreservesFrozenSemanticData(t *testing.T) {
 }
 
 func TestEmbeddedGlossaryOwnsGoPreambleAndOmitsRustLocations(t *testing.T) {
+	t.Parallel()
 	wantPreamble := "Canonical definitions for baseball, fantasy, and skout-specific terms. This file is embedded in the Go binary and powers skout i."
 	if !strings.Contains(embeddedSource, wantPreamble) {
 		t.Errorf("embedded glossary is missing Go-owned preamble")
@@ -85,6 +87,7 @@ func TestEmbeddedGlossaryOwnsGoPreambleAndOmitsRustLocations(t *testing.T) {
 }
 
 func TestParserRejectsMalformedOrIncompleteEntries(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name    string
 		source  string
@@ -108,6 +111,7 @@ func TestParserRejectsMalformedOrIncompleteEntries(t *testing.T) {
 }
 
 func TestEmbeddedValidationRejectsWrongEntryCount(t *testing.T) {
+	t.Parallel()
 	_, err := parseEmbedded("### Term (`key`) [class]\n\nDefinition.\n")
 	if err == nil || !strings.Contains(err.Error(), "expected 113 baseline entries, found 1") {
 		t.Fatalf("parseEmbedded() error = %v, want count diagnostic", err)
@@ -115,6 +119,7 @@ func TestEmbeddedValidationRejectsWrongEntryCount(t *testing.T) {
 }
 
 func TestLookupUsesExactPrecedenceAndSourceOrderedSubstrings(t *testing.T) {
+	t.Parallel()
 	entries := []Entry{
 		testEntry("alpha", "Shared", "first"),
 		testEntry("shared", "Second", "alias"),
@@ -139,6 +144,7 @@ func TestLookupUsesExactPrecedenceAndSourceOrderedSubstrings(t *testing.T) {
 }
 
 func TestSuggestionsUseUnicodeCodePointsAndLexicographicTies(t *testing.T) {
+	t.Parallel()
 	entries := []Entry{
 		testEntry("café", "Cafe"),
 		testEntry("caff", "Caff"),
@@ -154,6 +160,7 @@ func TestSuggestionsUseUnicodeCodePointsAndLexicographicTies(t *testing.T) {
 }
 
 func TestRenderingPreservesOrderingRolesAndOutputDigest(t *testing.T) {
+	t.Parallel()
 	entry := testEntry("b", "Beta", "B")
 	if got, want := RenderEntry(&entry), "Beta (b) [test]\nAliases: B\nDefinition for b."; got != want {
 		t.Errorf("RenderEntry() = %q, want %q", got, want)
@@ -191,6 +198,7 @@ func TestRenderingPreservesOrderingRolesAndOutputDigest(t *testing.T) {
 }
 
 func TestSelectMatchUsesTrimmedOneBasedInput(t *testing.T) {
+	t.Parallel()
 	entries := []Entry{testEntry("alpha", "Alpha"), testEntry("beta", "Beta")}
 	matches := []*Entry{&entries[0], &entries[1]}
 	if got := SelectMatch(matches, " 2 "); got == nil || got.Key != "beta" {

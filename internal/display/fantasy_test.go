@@ -22,6 +22,7 @@ func sampleFantasyPlayers() []domain.StoredFantasyPlayer {
 }
 
 func TestFantasyDisplayGoldensAndSemanticWidths(t *testing.T) {
+	t.Parallel()
 	players := sampleFantasyPlayers()
 	teams := []store.StoredFantasyTeam{{TeamKey: "t.1", Name: "Operators", Rank: 1, Wins: 4, Losses: 2, FAABBalance: 65, WaiverPriority: 2, Moves: 7}}
 	category := []store.StoredFantasyCategory{{StatID: 7, Abbreviation: "R", Sequence: 1}}
@@ -47,6 +48,7 @@ func TestFantasyDisplayGoldensAndSemanticWidths(t *testing.T) {
 }
 
 func TestFantasyDisplayFixesForPositionsOwnerAndInjuredPool(t *testing.T) {
+	t.Parallel()
 	for value, want := range map[string]string{"SS,IL": "SS", "SP,IL15": "SP", "OF,NA": "OF", "IL10": "IL10"} {
 		if got := strings.TrimSpace(FantasyPositions(value, false)); got != want {
 			t.Fatalf("positions %q=%q want %q", value, got, want)
@@ -71,6 +73,7 @@ func TestFantasyDisplayFixesForPositionsOwnerAndInjuredPool(t *testing.T) {
 }
 
 func TestPoolRowsMuteNonCategoryStatsAndKeepCategoriesPlain(t *testing.T) {
+	t.Parallel()
 	players := sampleFantasyPlayers()
 	hitters := RenderFantasyPlayers("HITTERS", players[:1], terminal.Color)
 	if !strings.Contains(hitters, "\x1b[38;5;245m  .360      —       —       —       —       —      —    100   .350      —\x1b[0m   20    5    18     3   .280  ") {
@@ -91,6 +94,7 @@ func TestPoolRowsMuteNonCategoryStatsAndKeepCategoriesPlain(t *testing.T) {
 }
 
 func TestLineupMarkerStaysStyledWhenTheStatusStartsWithIt(t *testing.T) {
+	t.Parallel()
 	indicator := domain.GameIndicator{Kind: domain.GameIndicatorStartingPitcher}
 	leading := fantasyIndicator(fantasyFit("●", 17), indicator, false, terminal.Color)
 	if !strings.HasPrefix(leading, "\x1b[38;5;46m●") {
@@ -107,6 +111,7 @@ func TestLineupMarkerStaysStyledWhenTheStatusStartsWithIt(t *testing.T) {
 }
 
 func TestLeagueTotalsBoldCategoryValuesAndDimContext(t *testing.T) {
+	t.Parallel()
 	teams := []store.StoredFantasyTeam{{TeamKey: "mlb.l.1.t.1", Name: "Operators", Rank: 1, Wins: 121, Losses: 88, Ties: 11}}
 	colored := RenderLeagueTotals(teams, sampleFantasyPlayers(), terminal.Color)
 	if !strings.Contains(colored, "\x1b[1m") || !strings.Contains(colored, "\x1b[38;5;245m") {
@@ -119,6 +124,7 @@ func TestLeagueTotalsBoldCategoryValuesAndDimContext(t *testing.T) {
 }
 
 func TestArchivedNoticeLabelsFrozenSeasons(t *testing.T) {
+	t.Parallel()
 	plain := ArchivedNotice(2026, terminal.Plain)
 	if plain != "ARCHIVED — season 2026 data frozen at season end.\n" {
 		t.Fatalf("plain=%q", plain)
@@ -130,6 +136,7 @@ func TestArchivedNoticeLabelsFrozenSeasons(t *testing.T) {
 }
 
 func TestFantasyLineupIndicatorsRespectSubduedRosterRows(t *testing.T) {
+	t.Parallel()
 	base := sampleFantasyPlayers()[0]
 	activeSlot, benchSlot, injuredSlot := "OF", "BN", "IL"
 	active := base
@@ -170,6 +177,7 @@ func TestFantasyLineupIndicatorsRespectSubduedRosterRows(t *testing.T) {
 }
 
 func TestFantasyDetailGoldensMissingValuesAndStaleLabels(t *testing.T) {
+	t.Parallel()
 	players := sampleFantasyPlayers()
 	logs := []domain.PlayerGameLog{{Date: "2026-08-24", GameID: 1, Opponent: "@BOS", BattingOrder: 4, Line: "H 2 AB 4 R 1 HR 1 RBI 2 SB 0 AVG .500"}}
 	hitter := RenderPlayerDetail(players[0], logs, &domain.HitterAverage{PlateAppearances: 600, OnBasePercentage: .350, OnBasePlusSlugging: .800, Runs: 90, HomeRuns: 25, RunsBattedIn: 80, StolenBases: 10, BattingAverage: .275}, "NEXT20PA", true, "2026-08-25", terminal.Plain)

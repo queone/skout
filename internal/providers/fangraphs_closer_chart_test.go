@@ -9,6 +9,7 @@ import (
 )
 
 func TestFanGraphsCloserFixtureNormalizesRolesAndTeams(t *testing.T) {
+	t.Parallel()
 	rows, err := ParseFanGraphsCloserChart(string(fixtureResponse(t, "testdata/fangraphs/closers.html").Body))
 	if err != nil || len(rows) != 4 {
 		t.Fatalf("rows=%#v err=%v", rows, err)
@@ -23,6 +24,7 @@ func TestFanGraphsCloserFixtureNormalizesRolesAndTeams(t *testing.T) {
 }
 
 func TestFanGraphsCloserFetchBoundsAndCoverage(t *testing.T) {
+	t.Parallel()
 	var captured transport.ValidatedRequest
 	client := NewFanGraphsCloserClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		captured = request

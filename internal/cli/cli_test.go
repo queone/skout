@@ -17,6 +17,7 @@ import (
 )
 
 func TestCompleteCommandGrammarProvidesAllHelpForms(t *testing.T) {
+	t.Parallel()
 	for _, command := range commands {
 		for _, flag := range []string{"-h", "-?", "--help"} {
 			var stdout, stderr bytes.Buffer
@@ -29,6 +30,7 @@ func TestCompleteCommandGrammarProvidesAllHelpForms(t *testing.T) {
 }
 
 func TestFantasyContractDispatchesEveryValueOnce(t *testing.T) {
+	t.Parallel()
 	type contractCase struct {
 		Name   string   `json:"name"`
 		Args   []string `json:"args"`
@@ -86,6 +88,7 @@ func TestFantasyContractDispatchesEveryValueOnce(t *testing.T) {
 }
 
 func TestMatchupSyntaxRejectsBeforeHandler(t *testing.T) {
+	t.Parallel()
 	for _, args := range [][]string{{"m", "-w", "0"}, {"m", "-D", "Feb-30"}, {"m", "-W", "-D", "Apr-01"}, {"mm", "-w", "0"}, {"mm", "-w", "abc"}} {
 		called := false
 		var stdout, stderr bytes.Buffer
@@ -100,6 +103,7 @@ func TestMatchupSyntaxRejectsBeforeHandler(t *testing.T) {
 }
 
 func TestSeasonFlagDispatchesAndValidates(t *testing.T) {
+	t.Parallel()
 	handlers := Handlers{
 		Matchup: func(_, _ string, _ int, _ bool, _ string, season int, _ bool) (string, error) {
 			return "m:" + strconv.Itoa(season), nil
@@ -145,6 +149,7 @@ func TestSeasonFlagDispatchesAndValidates(t *testing.T) {
 }
 
 func TestCommandHelpPagesShareTheRootHeaderAndAlignOptions(t *testing.T) {
+	t.Parallel()
 	const version = "0.5.0"
 	glossaryHelp, err := os.ReadFile("../../cmd/skout/testdata/glossary-help.txt")
 	if err != nil {
@@ -163,6 +168,7 @@ func TestCommandHelpPagesShareTheRootHeaderAndAlignOptions(t *testing.T) {
 }
 
 func TestFrozenParserDiagnosticsRemainExact(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		args []string
 		want string
@@ -182,6 +188,7 @@ func TestFrozenParserDiagnosticsRemainExact(t *testing.T) {
 }
 
 func TestCompoundRootHelpAndVersionUseTheSharedRenderer(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		args     []string
 		contains string
@@ -203,6 +210,7 @@ func TestCompoundRootHelpAndVersionUseTheSharedRenderer(t *testing.T) {
 }
 
 func TestRootHelpFormsMatchGoldenAndGlossaryOutputRemainsFrozen(t *testing.T) {
+	t.Parallel()
 	want, err := os.ReadFile("../../cmd/skout/testdata/root-help.txt")
 	if err != nil {
 		t.Fatal(err)
@@ -225,6 +233,7 @@ func TestRootHelpFormsMatchGoldenAndGlossaryOutputRemainsFrozen(t *testing.T) {
 }
 
 func TestRootHelpColorRolesAreExact(t *testing.T) {
+	t.Parallel()
 	const version = "0.5.0"
 	plain := RootHelp(version, terminal.Plain)
 	if strings.Contains(plain, "\x1b[") {
@@ -242,6 +251,7 @@ func TestRootHelpColorRolesAreExact(t *testing.T) {
 }
 
 func TestControlledNonFantasyContractDispatchesStreamsAndExitCodes(t *testing.T) {
+	t.Parallel()
 	type contractCase struct {
 		Name   string   `json:"name"`
 		Args   []string `json:"args"`
@@ -296,6 +306,7 @@ func TestControlledNonFantasyContractDispatchesStreamsAndExitCodes(t *testing.T)
 }
 
 func TestSyncDispatchesFrozenFlagPlacementsAndStreamsProgress(t *testing.T) {
+	t.Parallel()
 	for _, args := range [][]string{
 		{"-l", "mlb.l.1", "sync", "-T", "Operators"},
 		{"sync", "--team=Operators", "--league=mlb.l.1"},
@@ -319,6 +330,7 @@ func TestSyncDispatchesFrozenFlagPlacementsAndStreamsProgress(t *testing.T) {
 }
 
 func TestGlobalFlagPlacementConflictsDiagnosticsAndResetDispatch(t *testing.T) {
+	t.Parallel()
 	statusCalls := 0
 	resetCalls := 0
 	handlers := Handlers{
@@ -360,6 +372,7 @@ func TestGlobalFlagPlacementConflictsDiagnosticsAndResetDispatch(t *testing.T) {
 }
 
 func TestResetDispatchOwnsStandardStreamsAndApplicationErrors(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name    string
 		args    []string
@@ -406,6 +419,7 @@ func TestResetDispatchOwnsStandardStreamsAndApplicationErrors(t *testing.T) {
 }
 
 func TestRootOnlyFlagsAttachedLeagueValuesAndArityDiagnosticsMatchContract(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		args   []string
 		code   int
@@ -441,6 +455,7 @@ func TestRootOnlyFlagsAttachedLeagueValuesAndArityDiagnosticsMatchContract(t *te
 }
 
 func TestColorAndInteractiveGlossaryUseInjectedEvidenceAndFlushPrompt(t *testing.T) {
+	t.Parallel()
 	prompt := &flushBuffer{}
 	var stdout, stderr bytes.Buffer
 	code := Run([]string{"i", "run"}, "0.2.0", Context{Stdin: strings.NewReader("1\n"), Stdout: &stdout, Stderr: &stderr, Prompt: prompt, StdinIsTerminal: true, StdoutIsTerminal: true, StderrIsTerminal: true, Term: "xterm-256color"}, Handlers{})
@@ -466,6 +481,7 @@ func boolText(value bool) string {
 }
 
 func TestNonStatusCommandsNeverRunTheStatusUpdateCheck(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	handlers := Handlers{Status: func(league string) (string, error) { calls++; return league, nil }}
 	for _, args := range [][]string{{"version"}, {"-v"}, {"--version"}, {"help"}, {"i", "ERA"}} {

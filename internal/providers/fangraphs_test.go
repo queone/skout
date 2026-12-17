@@ -11,6 +11,7 @@ import (
 )
 
 func TestFanGraphsFixturesNormalizeIDsFieldsAndCrosswalk(t *testing.T) {
+	t.Parallel()
 	leaders, err := ParseFanGraphsLeaderboard(fixtureResponse(t, "testdata/fangraphs/leaderboard.json").Body)
 	if err != nil || len(leaders) != 2 || leaders[0].FanGraphsID != "101" || leaders[1].FanGraphsID != "sa3020134" || leaders[0].MLBAMID == nil || *leaders[0].MLBAMID != 700001 {
 		t.Fatalf("leaders=%#v err=%v", leaders, err)
@@ -29,6 +30,7 @@ func TestFanGraphsFixturesNormalizeIDsFieldsAndCrosswalk(t *testing.T) {
 }
 
 func TestFanGraphsClientBuildsExactQueriesAndRejectsInvalidShapes(t *testing.T) {
+	t.Parallel()
 	var requests []transport.ValidatedRequest
 	client := NewFanGraphsClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		requests = append(requests, request)
@@ -62,6 +64,7 @@ func TestFanGraphsClientBuildsExactQueriesAndRejectsInvalidShapes(t *testing.T) 
 }
 
 func TestFanGraphsSnapshotEnforcesCoverageAndDeterministicResolution(t *testing.T) {
+	t.Parallel()
 	leaders := make([]map[string]any, 0, 100)
 	for id := 1; id <= 100; id++ {
 		leaders = append(leaders, map[string]any{"playerid": fmt.Sprintf("fg%d", id), "xMLBAMID": 700000 + id, "FB%": .4, "HR/FB": .1})

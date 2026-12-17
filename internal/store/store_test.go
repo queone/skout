@@ -17,6 +17,7 @@ type testClock struct{ value time.Time }
 func (clock testClock) Now() time.Time { return clock.value }
 
 func TestStoreFreshSchemaPragmasPermissionsAndClose(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "private", "skout.db")
 	database, err := OpenAtWithClock(path, testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
@@ -93,6 +94,7 @@ func TestStoreFreshSchemaPragmasPermissionsAndClose(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME for the process
 func TestProductionOpenOwnsAndReleasesSharedDatabaseGuard(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -136,6 +138,7 @@ func TestProductionOpenOwnsAndReleasesSharedDatabaseGuard(t *testing.T) {
 }
 
 func TestStoreMigratesEverySupportedVersionAndRollsBackInjectedFailures(t *testing.T) {
+	t.Parallel()
 	for version := int64(1); version < CurrentSchemaVersion; version++ {
 		t.Run("Version"+string(rune('0'+version)), func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "legacy.db")
@@ -190,6 +193,7 @@ func TestStoreMigratesEverySupportedVersionAndRollsBackInjectedFailures(t *testi
 }
 
 func TestStoreRejectsUnsupportedSchemaWithoutMutation(t *testing.T) {
+	t.Parallel()
 	for _, setup := range []string{"CREATE TABLE unrelated(value TEXT); INSERT INTO unrelated VALUES('keep')", "CREATE TABLE schema_version(version INTEGER PRIMARY KEY)", "CREATE TABLE schema_version(version TEXT PRIMARY KEY); INSERT INTO schema_version VALUES('bad')", "CREATE TABLE schema_version(version INTEGER PRIMARY KEY); INSERT INTO schema_version VALUES(0)", "CREATE TABLE schema_version(version INTEGER PRIMARY KEY); INSERT INTO schema_version VALUES(8)", "CREATE TABLE schema_version(version INTEGER PRIMARY KEY); INSERT INTO schema_version VALUES(1); INSERT INTO schema_version VALUES(2)"} {
 		path := filepath.Join(t.TempDir(), "invalid.db")
 		db, err := sql.Open("sqlite", path)
@@ -231,6 +235,7 @@ func TestStoreRejectsUnsupportedSchemaWithoutMutation(t *testing.T) {
 }
 
 func TestStoreVersionSixMigrationAddsLeagueArchiveColumns(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "version-six.db")
 	database, err := OpenAt(path)
 	if err != nil {
@@ -262,6 +267,7 @@ UPDATE schema_version SET version=6`); err != nil {
 }
 
 func TestStoreRepresentativeVersionThreeAndFiveMigrationsPreserveData(t *testing.T) {
+	t.Parallel()
 	t.Run("version three", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "version-three.db")
 		database, err := OpenAt(path)
@@ -378,6 +384,7 @@ func schemaSnapshot(t *testing.T, conn *sql.Conn) []string {
 }
 
 func TestStoreImmediateWaitsForAnOpenTransaction(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "skout.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)

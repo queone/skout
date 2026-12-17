@@ -7,6 +7,7 @@ import (
 )
 
 func TestOddsSharkFixtureShapeHeadersAndValidation(t *testing.T) {
+	t.Parallel()
 	var captured transport.ValidatedRequest
 	requestCount := 0
 	client := NewOddsSharkClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
@@ -39,6 +40,7 @@ func TestOddsSharkFixtureShapeHeadersAndValidation(t *testing.T) {
 }
 
 func TestOddsSharkAcceptsArrayAndAlternateKeys(t *testing.T) {
+	t.Parallel()
 	payload := `[{"eventId":"7","gameDate":"2026-08-16T19:05:00Z","awayName":"Away","homeName":"Home","awayPrice":"120","homePrice":-130}]`
 	client := NewOddsSharkClient(transport.New(providerExecutor{execute: func(transport.ValidatedRequest) (transport.Response, error) {
 		return transport.Response{Status: 200, Body: []byte(payload)}, nil
@@ -50,6 +52,7 @@ func TestOddsSharkAcceptsArrayAndAlternateKeys(t *testing.T) {
 }
 
 func TestOddsSharkRequiresARecognizedCollectionAndDropsIncompleteLines(t *testing.T) {
+	t.Parallel()
 	for payload, wantError := range map[string]bool{`{}`: true, `{"scores":[{"away_team":"Away"}]}`: false} {
 		client := NewOddsSharkClient(transport.New(providerExecutor{execute: func(transport.ValidatedRequest) (transport.Response, error) {
 			return transport.Response{Status: 200, Body: []byte(payload)}, nil

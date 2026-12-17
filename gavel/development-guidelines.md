@@ -12,6 +12,10 @@ Keep repo-specific practices in `## Project Practices`; the shared text above it
 ## Testing Expectations
 
 - Test every new function and error path in the implementation pass.
+- Test each documented command against isolated test state: check its stdout, stderr, exit status and
+  saved state.
+- In the test of a failure, when its error names a recovery command, run it from the failed state, then
+  check that the failed operation now succeeds.
 - Document every coverage gap caused by out-of-scope mocking infrastructure.
 - Label tests that require live systems or manual verification as `[Manual]`.
 
@@ -38,6 +42,13 @@ Keep repo-specific practices in `## Project Practices`; the shared text above it
 - Emit no escape sequence when output is not a color terminal.
 - Describe each command by what it reads or writes.
 - State whether each command changes files.
+
+## Utility Results And Errors
+
+- Check each result before reporting success: it comes from the named input and is current, and it is
+  present, readable and non-blank when the command promises content.
+- End each error with what failed and the exact command that recovers from the current state; when no
+  command alone can, say so and name the next step.
 
 ## Go Practices
 

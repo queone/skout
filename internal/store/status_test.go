@@ -9,6 +9,7 @@ import (
 )
 
 func TestInspectStatusIsReadOnlyForAbsentAndLegacyDatabases(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "absent.db")
 	status, err := InspectStatusAt(path, "mlb.l.1")
 	if err != nil || status.DatabaseBytes != nil {
@@ -32,6 +33,7 @@ func TestInspectStatusIsReadOnlyForAbsentAndLegacyDatabases(t *testing.T) {
 }
 
 func TestInspectStatusReadsCurrentDashboardAndProviderState(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "status.db")
 	database, err := OpenAt(path)
 	if err != nil {
@@ -51,6 +53,7 @@ func TestInspectStatusReadsCurrentDashboardAndProviderState(t *testing.T) {
 }
 
 func TestProviderDashboardTransitionsBoundFailuresAndRecover(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "dashboard.db")
 	database, err := OpenAtWithClock(path, testClock{value: time.Unix(2_000_000_000, 0)})
 	if err != nil {

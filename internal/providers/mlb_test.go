@@ -37,6 +37,7 @@ func fixtureResponse(t *testing.T, path string) transport.Response {
 }
 
 func TestMLBFantasyViewsUseBoundedExactRangeLogAndBoxscoreRequests(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name, fixture, path, query string
 		run                        func(*MLBClient) error
@@ -123,6 +124,7 @@ func TestMLBFantasyViewsUseBoundedExactRangeLogAndBoxscoreRequests(t *testing.T)
 }
 
 func TestMLBFixturesDecodeThroughExactBoundedEndpoints(t *testing.T) {
+	t.Parallel()
 	requests := []transport.ValidatedRequest{}
 	client := NewMLBClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		requests = append(requests, request)
@@ -221,6 +223,7 @@ type providerClock struct{ value time.Time }
 func (clock providerClock) Now() time.Time { return clock.value }
 
 func TestMLBScheduleCacheClassifiesPayloadDecodeFailuresAsCorrupt(t *testing.T) {
+	t.Parallel()
 	payload, err := os.ReadFile("testdata/mlb/schedule.json")
 	if err != nil {
 		t.Fatal(err)
@@ -260,6 +263,7 @@ func TestMLBScheduleCacheClassifiesPayloadDecodeFailuresAsCorrupt(t *testing.T) 
 }
 
 func TestMLBDirectoryRejectsDuplicateIdentityBeforeDeduplication(t *testing.T) {
+	t.Parallel()
 	payload, err := os.ReadFile("testdata/mlb/team-directory.json")
 	if err != nil {
 		t.Fatal(err)
@@ -285,6 +289,7 @@ func TestMLBDirectoryRejectsDuplicateIdentityBeforeDeduplication(t *testing.T) {
 }
 
 func TestMLBScheduleAcceptsFrozenNameAliasesAndPreservesLineupPresence(t *testing.T) {
+	t.Parallel()
 	payload := []byte(`{"dates":[{"games":[{"gamePk":1,"gameDate":"2026-05-15T12:00:00Z","teams":{"away":{"team":{"id":10,"fullName":"Away Full"},"probablePitcher":{"id":20,"name":"Away Named"}},"home":{"team":{"id":11,"name":"Home Named"},"probablePitcher":{"id":21,"fullName":"Home Full"}}},"lineups":{"awayPlayers":[],"homePlayers":[{"id":0,"fullName":"Invalid"}]}},{"gamePk":2,"teams":{"away":{"team":{"id":12}},"home":{"team":{"id":13}}}}]}]}`)
 	games, err := decodeSchedule(payload)
 	if err != nil {
@@ -302,6 +307,7 @@ func TestMLBScheduleAcceptsFrozenNameAliasesAndPreservesLineupPresence(t *testin
 }
 
 func TestMLBValidationAndRequiredEnvelopesFailBeforeOrAfterDispatch(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	client := NewMLBClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		calls++
@@ -348,6 +354,7 @@ func TestMLBValidationAndRequiredEnvelopesFailBeforeOrAfterDispatch(t *testing.T
 }
 
 func TestMLBProviderFailuresCarryOperationContext(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name     string
 		response transport.Response
@@ -371,6 +378,7 @@ func TestMLBProviderFailuresCarryOperationContext(t *testing.T) {
 }
 
 func TestMLBPitcherGameLogUsesExactBoundedRequestAndNormalizesRows(t *testing.T) {
+	t.Parallel()
 	var request transport.ValidatedRequest
 	client := NewMLBClient(transport.New(providerExecutor{execute: func(value transport.ValidatedRequest) (transport.Response, error) {
 		request = value
@@ -453,6 +461,7 @@ func (executor *qualityStartExecutor) Execute(request transport.ValidatedRequest
 }
 
 func TestMLBQualityStartsAreInclusiveDeduplicatedBoundedAndPartial(t *testing.T) {
+	t.Parallel()
 	executor := &qualityStartExecutor{}
 	client := NewMLBClient(transport.New(executor), ProductionMLBEndpoints())
 	result, err := client.FetchQualityStartsByDateRange(2026, "2026-04-01", "2026-05-31", []int64{1, 2, 3, 4, 5, 6, 7, 1})
@@ -487,6 +496,7 @@ func TestMLBQualityStartsAreInclusiveDeduplicatedBoundedAndPartial(t *testing.T)
 }
 
 func TestMLBQualityStartsValidateBeforeDispatchAndOmitZeroCounts(t *testing.T) {
+	t.Parallel()
 	requests := atomic.Int64{}
 	client := NewMLBClient(transport.New(providerExecutor{execute: func(transport.ValidatedRequest) (transport.Response, error) {
 		requests.Add(1)

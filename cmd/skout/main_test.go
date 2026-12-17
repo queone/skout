@@ -11,6 +11,7 @@ import (
 )
 
 func TestProductionVersionAndRootHelpWiring(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		args    []string
 		fixture string
@@ -39,6 +40,7 @@ func TestProductionVersionAndRootHelpWiring(t *testing.T) {
 }
 
 func TestProductionFantasyAndResetWiringHasNoDeferredCommands(t *testing.T) {
+	t.Parallel()
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"reset"}, &stdout, &stderr); code != 1 || stdout.Len() != 0 || stderr.String() != "reset: runtime is unavailable; reinstall skout\n" {
 		t.Fatalf("reset code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
@@ -61,6 +63,7 @@ func TestProductionFantasyAndResetWiringHasNoDeferredCommands(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME for the process
 func TestProductionResetUsesInjectedProcessStreamsAndExactLocalBoundary(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -95,6 +98,7 @@ func TestProductionResetUsesInjectedProcessStreamsAndExactLocalBoundary(t *testi
 }
 
 func TestDocumentationDescribesCompleteExecutableSurfaceAndRemainingPlan(t *testing.T) {
+	t.Parallel()
 	read := func(path string) string {
 		t.Helper()
 		data, err := os.ReadFile(path)

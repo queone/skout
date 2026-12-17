@@ -14,6 +14,7 @@ type providerTestClock struct{ now time.Time }
 func (clock providerTestClock) Now() time.Time { return clock.now }
 
 func TestRotoWireFixtureParsesConfirmedAndExpectedLineups(t *testing.T) {
+	t.Parallel()
 	rows := ParseRotoWireDailyLineups(string(fixtureResponse(t, "testdata/rotowire/daily-lineups.html").Body))
 	if len(rows) != 2 {
 		t.Fatalf("rows=%#v", rows)
@@ -27,6 +28,7 @@ func TestRotoWireFixtureParsesConfirmedAndExpectedLineups(t *testing.T) {
 }
 
 func TestRotoWireFetchCachesForTwoMinutes(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	client := NewRotoWireClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		calls++
@@ -47,6 +49,7 @@ func TestRotoWireFetchCachesForTwoMinutes(t *testing.T) {
 }
 
 func TestRotoWireBoundsFailures(t *testing.T) {
+	t.Parallel()
 	for _, response := range []transport.Response{{Status: 503}, {Status: 200, Body: []byte("<html>no games</html>")}} {
 		client := NewRotoWireClient(transport.New(providerExecutor{execute: func(transport.ValidatedRequest) (transport.Response, error) {
 			return response, nil

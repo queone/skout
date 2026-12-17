@@ -8,6 +8,7 @@ import (
 )
 
 func TestConfigAbsenceCompatibilityAndPrivateAtomicReplacement(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "nested", "config.json")
 	value, err := ReadAt(path)
 	if err != nil || value != (Config{}) {
@@ -52,6 +53,7 @@ func TestConfigAbsenceCompatibilityAndPrivateAtomicReplacement(t *testing.T) {
 }
 
 func TestConfigReplacementFailureRemovesTemporaryFile(t *testing.T) {
+	t.Parallel()
 	parent := t.TempDir()
 	path := filepath.Join(parent, "config.json")
 	if err := os.Mkdir(path, 0o700); err != nil {
@@ -71,6 +73,7 @@ func TestConfigReplacementFailureRemovesTemporaryFile(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME for the process
 func TestConfigRejectsMalformedAndTrailingJSONAndRequiresHome(t *testing.T) {
 	for _, payload := range []string{"{", "{} {}", "{} trailing"} {
 		path := filepath.Join(t.TempDir(), "config.json")
@@ -88,6 +91,7 @@ func TestConfigRejectsMalformedAndTrailingJSONAndRequiresHome(t *testing.T) {
 }
 
 func TestConfigNewPathUsesPrivateModes(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "a", "b", "config.json")
 	if err := WriteAt(path, Config{CurrentLeague: "mlb.l.9"}); err != nil {
 		t.Fatal(err)
@@ -104,6 +108,7 @@ func TestConfigNewPathUsesPrivateModes(t *testing.T) {
 }
 
 func TestSyncAndStatusSelectionWritesRetainCompatiblePrivateJSON(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "config", "config.json")
 	for _, value := range []Config{
 		{CurrentLeague: "mlb.l.1", CurrentTeamKey: "mlb.l.1.t.2"},

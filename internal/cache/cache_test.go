@@ -27,6 +27,7 @@ func (clock *sequenceClock) Now() time.Time {
 }
 
 func TestDiskCacheEncodingTTLPermissionsAndCorruption(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	root := filepath.Join(t.TempDir(), "cache")
 	disk := WithClock(root, fixedClock{now})
@@ -85,6 +86,7 @@ func TestDiskCacheEncodingTTLPermissionsAndCorruption(t *testing.T) {
 }
 
 func TestDiskCacheRejectsBoundsAndSymlinksAndConcurrentWritesAreComplete(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	root := filepath.Join(t.TempDir(), "cache")
 	disk := WithClock(root, fixedClock{now})
@@ -163,6 +165,7 @@ func TestDiskCacheRejectsBoundsAndSymlinksAndConcurrentWritesAreComplete(t *test
 }
 
 func TestDiskCacheAtomicReplacementFailureStages(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	root := filepath.Join(t.TempDir(), "cache")
 	disk := WithClock(root, fixedClock{now})
@@ -209,6 +212,7 @@ func TestDiskCacheAtomicReplacementFailureStages(t *testing.T) {
 }
 
 func TestDiskCacheCorruptionMatrix(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	cases := map[string][]byte{
 		"unknown format":    []byte("bad"),
@@ -265,6 +269,7 @@ func TestDiskCacheCorruptionMatrix(t *testing.T) {
 }
 
 func TestDiskCacheCapturesLookupClockOnce(t *testing.T) {
+	t.Parallel()
 	storedAt := time.Unix(2_000_000_000, 0)
 	root := filepath.Join(t.TempDir(), "cache")
 	if err := WithClock(root, fixedClock{storedAt}).Put("mlb", "clock", []byte("value")); err != nil {
@@ -281,6 +286,7 @@ func TestDiskCacheCapturesLookupClockOnce(t *testing.T) {
 }
 
 func TestDiskCachePruneIsOwnedAndDeterministic(t *testing.T) {
+	t.Parallel()
 	root := filepath.Join(t.TempDir(), "cache")
 	old := time.Unix(2_000_000_000, 0)
 	disk := WithClock(root, fixedClock{old})

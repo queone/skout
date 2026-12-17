@@ -8,12 +8,14 @@ import (
 )
 
 func TestPitcherRoleUsesProbableRecentSeasonAndEligibilityEvidence(t *testing.T) {
+	t.Parallel()
 	if ClassifyPitcher("RP", true, nil, 0, 0) != Starter || ClassifyPitcher("RP", false, []RecentAppearance{{1}, {1}, {0}, {1}}, 0, 0) != Starter || ClassifyPitcher("RP", false, nil, 10, 7) != Starter || ClassifyPitcher("SP", false, nil, 10, 2) != Reliever || ClassifyPitcherPositions("RP,SP") != Starter {
 		t.Fatal("pitcher role priority differs from frozen behavior")
 	}
 }
 
 func TestProjectionWindowsScaleBlendAndFallback(t *testing.T) {
+	t.Parallel()
 	hitter := NextHitterWindow(&HitterWindow{PA: 100, Runs: 20, Average: .3}, &HitterWindow{PA: 20, Runs: 8, Average: .4}, 20)
 	if math.Abs(hitter.Runs-5.2) > .0001 || math.Abs(hitter.Average-.33) > .0001 {
 		t.Fatalf("hitter=%#v", hitter)
@@ -28,6 +30,7 @@ func TestProjectionWindowsScaleBlendAndFallback(t *testing.T) {
 }
 
 func TestPercentileBlendAndShrinkRemainDeterministic(t *testing.T) {
+	t.Parallel()
 	value, ok := Percentile([]float64{40, 10, 20, 30}, .60)
 	if !ok || value != 28 {
 		t.Fatalf("percentile=%v ok=%v", value, ok)
@@ -39,6 +42,7 @@ func TestPercentileBlendAndShrinkRemainDeterministic(t *testing.T) {
 }
 
 func TestWaiverEligibilitySeparatesRolesPositionsAndFallbackTier(t *testing.T) {
+	t.Parallel()
 	id := int64(1)
 	yahooID := int64(10)
 	player := domain.StoredFantasyPlayer{YahooPlayerID: &yahooID, MLBAMID: &id, Role: "B", Positions: "1B,OF"}
@@ -64,6 +68,7 @@ func TestWaiverEligibilitySeparatesRolesPositionsAndFallbackTier(t *testing.T) {
 }
 
 func TestWaiverEligibilityUsesDedicatedPitcherCohortsAndGlobalHitterFallback(t *testing.T) {
+	t.Parallel()
 	yahooID := int64(10)
 	starterID := int64(20)
 	starter := domain.StoredFantasyPlayer{YahooPlayerID: &yahooID, MLBAMID: &starterID, Role: "P", Positions: "RP"}

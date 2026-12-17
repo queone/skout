@@ -14,6 +14,7 @@ func sampleMatchupView() domain.MatchupView {
 }
 
 func TestMatchupGoldensStaleAndColorAlignment(t *testing.T) {
+	t.Parallel()
 	view := sampleMatchupView()
 	daily := RenderMatchup(view, terminal.Plain)
 	assertDisplayGolden(t, "testdata/fantasy/matchup-daily.txt", daily)
@@ -35,6 +36,7 @@ func TestMatchupGoldensStaleAndColorAlignment(t *testing.T) {
 }
 
 func TestMatchupLineupIndicatorsKeepTheRustSubduedBoundary(t *testing.T) {
+	t.Parallel()
 	base := domain.PlayerWeekStats{Name: "Ada Hitter", Team: "NYY", PositionType: "B", SlotPosition: domain.PositionOutfield}
 	bench := base
 	bench.SlotPosition, bench.InjuryStatus = domain.PositionBench, "7:05p ● v BOS"
@@ -70,6 +72,7 @@ func TestMatchupLineupIndicatorsKeepTheRustSubduedBoundary(t *testing.T) {
 }
 
 func TestMatchupCellColorsInactiveRowsDarkRed(t *testing.T) {
+	t.Parallel()
 	base := domain.PlayerWeekStats{Name: "Ada Hitter", Team: "NYY", PositionType: "B"}
 	inactive := base
 	inactive.SlotPosition, inactive.InjuryStatus = domain.PositionThirdBase, "NA"
@@ -116,6 +119,7 @@ func sampleLeagueMatchupsView() domain.LeagueMatchupsView {
 }
 
 func TestLeagueMatchupsGoldenListsSavedTeamFirstWithStaleLine(t *testing.T) {
+	t.Parallel()
 	view := sampleLeagueMatchupsView()
 	plain := RenderLeagueMatchups(view, terminal.Plain)
 	assertDisplayGolden(t, "testdata/fantasy/league-matchups.txt", plain)
@@ -131,6 +135,7 @@ func TestLeagueMatchupsGoldenListsSavedTeamFirstWithStaleLine(t *testing.T) {
 }
 
 func TestLeagueMatchupsColorsWinnersLosersTiesAndScoresWithStableWidths(t *testing.T) {
+	t.Parallel()
 	view := sampleLeagueMatchupsView()
 	plain := RenderLeagueMatchups(view, terminal.Plain)
 	colored := RenderLeagueMatchups(view, terminal.Color)
@@ -171,6 +176,7 @@ func TestLeagueMatchupsColorsWinnersLosersTiesAndScoresWithStableWidths(t *testi
 }
 
 func TestMatchupLeadsWithScoreboardOddsAndDayLabel(t *testing.T) {
+	t.Parallel()
 	view := sampleMatchupView()
 	lines := strings.Split(RenderMatchup(view, terminal.Plain), "\n")
 	if !strings.HasSuffix(lines[0], "  ·  Mon aug-24") || lines[1] != "" || !strings.HasPrefix(lines[2], "TEAM ") || !strings.HasPrefix(lines[3], "Operators ") || !strings.HasPrefix(lines[4], "Rivals ") || !strings.HasPrefix(lines[5], "MY ODDS   Ace v Rival") || lines[6] != "" || !strings.HasPrefix(lines[7], "HITTER ") {

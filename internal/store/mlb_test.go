@@ -7,6 +7,7 @@ import (
 )
 
 func TestMLBRosterReplacementPreservesUnrelatedRowsAndEnrichesIdentity(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "mlb.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -42,6 +43,7 @@ func TestMLBRosterReplacementPreservesUnrelatedRowsAndEnrichesIdentity(t *testin
 }
 
 func TestHitterAverageAndWaiverCandidatesUseCompletedHistoryAndActiveRoles(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "fantasy-reads.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -74,6 +76,7 @@ INSERT INTO mlb_team_active_rosters(team_abbr,mlbam_id,primary_type,status,fetch
 }
 
 func TestMLBRosterPrefersYahooThenSeedIdentity(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "identity.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -104,6 +107,7 @@ INSERT INTO mlb_team_active_rosters(team_abbr,mlbam_id,primary_type,status,fetch
 }
 
 func TestMLBSeasonStatsReplaceOnlySuppliedScopesAndOwnershipIsOptional(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "stats.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -151,6 +155,7 @@ func TestMLBSeasonStatsReplaceOnlySuppliedScopesAndOwnershipIsOptional(t *testin
 }
 
 func TestOwnershipFreshnessReadsSyncLog(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "ownership.db"))
 	if err != nil {
 		t.Fatal(err)

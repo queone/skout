@@ -13,6 +13,7 @@ import (
 )
 
 func TestStatusPersistsExplicitLeagueClearsTeamAndDoesNotCreateDatabase(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	configPath := filepath.Join(root, "config.json")
 	databasePath := filepath.Join(root, "absent.db")
@@ -41,6 +42,7 @@ func TestStatusPersistsExplicitLeagueClearsTeamAndDoesNotCreateDatabase(t *testi
 }
 
 func TestStatusWithoutChangedSelectionDoesNotRewriteConfiguration(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	configPath := filepath.Join(root, "config.json")
 	databasePath := filepath.Join(root, "absent.db")
@@ -66,6 +68,7 @@ func TestStatusWithoutChangedSelectionDoesNotRewriteConfiguration(t *testing.T) 
 	}
 }
 
+//gavel:serial sets HOME and swaps the checkUpdate hook for the process
 func TestStatusProductionSharesDatabaseGuardAndKeepsInjectedStatusReadOnly(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -97,6 +100,7 @@ func TestStatusProductionSharesDatabaseGuardAndKeepsInjectedStatusReadOnly(t *te
 }
 
 func TestRenderStatusFixedOrderSuppressesLegacyYahooFailureAndBoundsErrors(t *testing.T) {
+	t.Parallel()
 	version, size, timestamp, state := int64(6), int64(100), int64(99), "success"
 	legacy := "fetch authenticated Yahoo: run skout login to reauthorize"
 	status := store.Status{SchemaVersion: &version, DatabaseBytes: &size, MLBIdentityCount: 1, YahooIdentityCount: 1, LastRunAt: &timestamp, LastRunStatus: &state, ProviderFailureCount: 9, CircuitOpen: true, ProviderLastError: &legacy, ProviderFreshnessAt: &timestamp}
@@ -123,6 +127,7 @@ func TestRenderStatusFixedOrderSuppressesLegacyYahooFailureAndBoundsErrors(t *te
 }
 
 func TestStatusRendersUpdateRowLastWithoutFailingStatus(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	configPath := filepath.Join(root, "config.json")
 	databasePath := filepath.Join(root, "absent.db")
@@ -145,6 +150,7 @@ func TestStatusRendersUpdateRowLastWithoutFailingStatus(t *testing.T) {
 }
 
 func TestRenderStatusKeepsAvailableUpdateUndimmed(t *testing.T) {
+	t.Parallel()
 	notice := terminal.Warning("v0.16.0 available; run go install github.com/queone/skout/cmd/skout@v0.16.0", terminal.Color)
 	output := RenderStatus("db", "cfg", config.Config{}, store.Status{}, notice, terminal.Color)
 	if !strings.Contains(output, "Update: "+notice+"\n") {

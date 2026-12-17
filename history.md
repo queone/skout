@@ -1,14 +1,23 @@
 # skout History
 
-> One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
+> One section per release that made a decision or accepted a risk, newest first, with the reason for each. What a release changed is in `CHANGELOG.md` and git, and settled design is in `arch.md`. Search this file before you ask to reopen a decision.
+
+The full text up to v0.17.0, with the blocks that some bullets here refer to, is in
+`git show v0.17.0:./history.md`, run from this folder.
+
+## v0.17.1
+
+Decisions:
+- The Director adopted `gavel` v0.65.0, so `history.md` keeps only decisions and accepted risks.
+- Each top-level test calls `t.Parallel()`, except 9 that change process-wide state; those carry
+  `//gavel:serial` with the reason, because the `gavel` build now requires one or the other.
+- A test that shares state is marked serial, not rewritten, so the change stays inside test files.
+- Users see no change, so the release is a PATCH.
+
+Risks:
+- A timing-based test can flake under parallel load more often than before; three race runs passed.
 
 ## v0.17.0
-
-Changed:
-- The store lets one write transaction run at a time, so a second write waits.
-  Before, two overlapping writes on the shared connection made the second fail with
-  "cannot start a transaction within a transaction", and `matchup` sometimes failed.
-- A store test holds one transaction open while a second starts, and checks that the second waits.
 
 Decisions:
 - The Director put the store fix in scope, because the full build runs a test that failed at random on this
@@ -19,19 +28,7 @@ Risks:
 - Reads outside a write transaction still use the shared connection, so they can see uncommitted rows.
 - `Close` does not wait for an open transaction.
 
-## v0.16.4
-
-Changed:
-- `arch.md` now describes `plan.md` as a list of ideas to explore.
-  The product direction stays in `arch.md`.
-
 ## v0.16.3
-
-Changed:
-- The Product Direction paragraph moves from `plan.md` to `arch.md`, so settled design holds the product goal.
-- `plan.md` keeps only `## Ideas To Explore`, with the highest IE number and `### Deferred` and `### Open`
-  lists.
-- The documentation tests check for Product Direction in `arch.md` and for the new `plan.md` layout.
 
 Decisions:
 - The Director moved skout from Govna to `gavel`, so the shared contract, guides, and `build.sh` come
@@ -39,17 +36,6 @@ Decisions:
 - Users see no change, so the release is a PATCH.
 
 ## v0.16.0
-
-Added:
-- `skout st` ends with an `Update:` row that names a newer release and its exact `go install` command.
-- The update check asks the Go module proxy at most once a day and caches the answer in `skout/update-check`.
-- `NO_UPDATE_CHECK` set to any non-empty value skips the check.
-
-Changed:
-- The frozen `st` field order gains one final row after `Config`, so users learn about new releases.
-- `st` runs the update check before it takes the database guard, so a slow proxy never blocks `reset`.
-- skout requires Go 1.27.2, because gkit `v0.96.0` sets that `go` directive.
-- The SQLite driver moves from `modernc.org/sqlite v1.56.0` to `v1.58.0` through gkit's module requirements.
 
 Decisions:
 - The Director chose gkit's `update` package over an in-repo port, as the program conventions name for Go programs.

@@ -10,6 +10,7 @@ import (
 )
 
 func TestRosterPlainOutputMatchesFrozenGoldenAndColorPreservesWidth(t *testing.T) {
+	t.Parallel()
 	rank := int64(25)
 	owner := "Sluggers"
 	players := []domain.RosterPlayer{
@@ -42,6 +43,7 @@ func TestRosterPlainOutputMatchesFrozenGoldenAndColorPreservesWidth(t *testing.T
 }
 
 func TestTotalsAndProbablesPlainOutputMatchFrozenGoldens(t *testing.T) {
+	t.Parallel()
 	team := domain.Team{ID: 147, Name: "New York Yankees", Location: "New York", ClubName: "Yankees", Abbreviation: "NYY", LeagueID: 103}
 	yahoo := int64(14)
 	available := int64(26)
@@ -65,6 +67,7 @@ func TestTotalsAndProbablesPlainOutputMatchFrozenGoldens(t *testing.T) {
 }
 
 func TestOddsBarEmbedsPercentageAndAppliesGreenGate(t *testing.T) {
+	t.Parallel()
 	for percent, want := range map[int]string{46: "█46%█░░░░░", 49: "█49%█░░░░░", 60: "█60%██░░░░", 100: "███100%███", 0: "0%░░░░░░░░"} {
 		value := percent
 		if got := OddsBar(&value, terminal.Plain); got != want {
@@ -85,6 +88,7 @@ func TestOddsBarEmbedsPercentageAndAppliesGreenGate(t *testing.T) {
 }
 
 func TestSlateFreeAgentIsGreenWithoutSuffixEvenWithoutOdds(t *testing.T) {
+	t.Parallel()
 	slate := RenderSlate([]domain.SlateRow{{Date: "2026-08-15", GameID: 1, GameTime: "7:05 PM EDT", AwayTeam: "NYY", HomeTeam: "BOS", AwayPitcher: "Ace Starter", HomePitcher: "Home Pitcher", AwayFreeAgent: true}}, nil, terminal.Color)
 	if strings.Contains(slate, "(FA)") {
 		t.Fatalf("slate retains the FA suffix: %q", slate)
@@ -98,6 +102,7 @@ func TestSlateFreeAgentIsGreenWithoutSuffixEvenWithoutOdds(t *testing.T) {
 }
 
 func TestDisplayWarningsAndEmptySlateAreExplicit(t *testing.T) {
+	t.Parallel()
 	if got := RenderSlate(nil, []string{"odds unavailable"}, terminal.Plain); got != "WARNING — odds unavailable\nNo MLB games are scheduled.\n" {
 		t.Fatalf("empty slate=%q", got)
 	}

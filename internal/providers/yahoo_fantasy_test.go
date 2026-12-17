@@ -21,6 +21,7 @@ func yahooFixture(t *testing.T, name string) []byte {
 }
 
 func TestYahooFantasyFixturesNormalizeCompleteWorkflow(t *testing.T) {
+	t.Parallel()
 	settings, err := ParseLeagueSettings("mlb.l.1", yahooFixture(t, "league-settings.json"))
 	if err != nil || settings.CurrentWeek == nil || *settings.CurrentWeek != 7 || len(settings.Categories) != 2 || len(settings.RosterPositions) != 2 || settings.League.ScoringType != domain.ScoringHeadToHead {
 		t.Fatalf("settings=%#v err=%v", settings, err)
@@ -64,6 +65,7 @@ func TestYahooFantasyFixturesNormalizeCompleteWorkflow(t *testing.T) {
 }
 
 func TestYahooFantasyNumericArraySingletonAndMissingEchoShapes(t *testing.T) {
+	t.Parallel()
 	var fixture map[string]json.RawMessage
 	if err := json.Unmarshal(yahooFixture(t, "shape-variants.json"), &fixture); err != nil {
 		t.Fatal(err)
@@ -85,6 +87,7 @@ func TestYahooFantasyNumericArraySingletonAndMissingEchoShapes(t *testing.T) {
 }
 
 func TestYahooFantasyRealFieldArraysAvoidCollidingNestedPositionsAndKeeperStatus(t *testing.T) {
+	t.Parallel()
 	payload := []byte(`{"data":{"team":[[{"team_key":"mlb.l.1.t.1"},{"name":"Testers"}],{"roster":{"0":{"players":{"0":{"player":[[{"player_id":501},{"name":{"full":"Ada Bencher"}},{"is_keeper":{"status":false}},{"display_position":"1B,OF"},{"eligible_positions":[{"position":"1B"},{"position":"OF"}]}],{"selected_position":[{"coverage_type":"date"},{"position":"BN"}]}]}}}}}]}}`)
 	rosters, err := ParseTeamRosters([]string{"mlb.l.1.t.1"}, [][]byte{payload})
 	if err != nil || len(rosters.Players) != 1 || rosters.Players[0].Name != "Ada Bencher" || rosters.Players[0].InjuryStatus != "" || rosters.Slots[0].SlotPosition != domain.PositionBench {
@@ -93,6 +96,7 @@ func TestYahooFantasyRealFieldArraysAvoidCollidingNestedPositionsAndKeeperStatus
 }
 
 func TestYahooFantasyRejectsIncompleteCollectionsAndMalformedPayloads(t *testing.T) {
+	t.Parallel()
 	empty := []byte(`{"data":[]}`)
 	checks := []func() error{
 		func() error { _, err := ParseLeagueSettings("mlb.l.1", empty); return err },
@@ -118,6 +122,7 @@ func TestYahooFantasyRejectsIncompleteCollectionsAndMalformedPayloads(t *testing
 }
 
 func TestYahooFantasyPaginationAndRankSelectionAreBounded(t *testing.T) {
+	t.Parallel()
 	starts, err := BoundedPageStarts(51, 25)
 	if err != nil || !reflect.DeepEqual(starts, []int{0, 25, 50}) {
 		t.Fatalf("starts=%v err=%v", starts, err)

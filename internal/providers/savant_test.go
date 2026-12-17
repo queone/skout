@@ -9,6 +9,7 @@ import (
 )
 
 func TestSavantFixturesNormalizeBattingAndPitching(t *testing.T) {
+	t.Parallel()
 	battingPayload := fixtureResponse(t, "testdata/savant/batting.csv").Body
 	batting, err := ParseSavantCSV(battingPayload, 2026, "batting")
 	if err != nil || len(batting) != 1 {
@@ -31,6 +32,7 @@ func TestSavantFixturesNormalizeBattingAndPitching(t *testing.T) {
 }
 
 func TestSavantDenominatorsAndShapeFailures(t *testing.T) {
+	t.Parallel()
 	zeroBBE := []byte("player_id,pa,bbe,est_woba,exit_velocity_avg,brl_percent,hard_hit_percent,k_percent,bb_percent,sprint_speed,on_base_plus_slg\n7,10,0,.3,90,5,40,20,8,27,.7\n")
 	rows, err := ParseSavantCSV(zeroBBE, 2026, "batting")
 	if err != nil || rows[0].ExitVeloAverage != nil || rows[0].BarrelPercent != nil || rows[0].HardHitPercent != nil || rows[0].XWOBA == nil {
@@ -53,6 +55,7 @@ func TestSavantDenominatorsAndShapeFailures(t *testing.T) {
 }
 
 func TestSavantBlankBattedBallCountKeepsRatesWhenPlateAppearancesExist(t *testing.T) {
+	t.Parallel()
 	batting := []byte("\xef\xbb\xbf\"last_name, first_name\",player_id,year,pa,bbe,xwoba,exit_velocity_avg,brl_percent,hard_hit_percent,k_percent,bb_percent,sprint_speed,on_base_plus_slg\n\"Judge, Aaron\",592450,2026,100,,.401,95.1,20.0,61.0,20.0,10.0,28.0,1.050\n")
 	rows, err := ParseSavantCSV(batting, 2026, "batting")
 	if err != nil || len(rows) != 1 {
@@ -87,6 +90,7 @@ func TestSavantBlankBattedBallCountKeepsRatesWhenPlateAppearancesExist(t *testin
 }
 
 func TestSavantFastballVeloFallsBackToSinkerThenCutter(t *testing.T) {
+	t.Parallel()
 	header := "player_id,pa,bbe,ff_avg_speed,si_avg_speed,fc_avg_speed,whiff_percent,chase_percent,groundballs_percent,k_percent,bb_percent\n"
 	payload := []byte(header + "1,726,,,95.1,,32.8,36.8,58.5,27.8,5.4\n2,237,,,98.3,98.8,27.2,28.7,53,23.6,12.2\n3,100,,,,90.5,20,25,40,20,8\n4,50,,,,,20,25,40,20,8\n5,300,,97.2,94.0,,30,30,45,28,7\n")
 	rows, err := ParseSavantCSV(payload, 2026, "pitching")
@@ -106,6 +110,7 @@ func TestSavantFastballVeloFallsBackToSinkerThenCutter(t *testing.T) {
 }
 
 func TestSavantStripsOnlyOneLeadingBOMAndKeepsStrictCSVQuoting(t *testing.T) {
+	t.Parallel()
 	header := "player_id,pa,bbe,est_woba,exit_velocity_avg,brl_percent,hard_hit_percent,k_percent,bb_percent,sprint_speed,on_base_plus_slg\n"
 	malformed := []byte(header + "7,10,2,.3,ba\"re,5,40,20,8,27,.7\n")
 	if _, err := ParseSavantCSV(malformed, 2026, "batting"); err == nil {
@@ -118,6 +123,7 @@ func TestSavantStripsOnlyOneLeadingBOMAndKeepsStrictCSVQuoting(t *testing.T) {
 }
 
 func TestSavantClientBuildsBoundedFrozenQueries(t *testing.T) {
+	t.Parallel()
 	var captured []transport.ValidatedRequest
 	client := NewSavantClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		captured = append(captured, request)

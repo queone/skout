@@ -6,6 +6,7 @@ import (
 )
 
 func TestMLBRecordsUseFrozenJSONNamesAndStableTeamOrdering(t *testing.T) {
+	t.Parallel()
 	team := Team{ID: 2, Name: "Beta", Location: "B", ClubName: "Club", Abbreviation: "BET", LeagueID: 103}
 	data, err := json.Marshal(team)
 	if err != nil {

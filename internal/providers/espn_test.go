@@ -9,6 +9,7 @@ import (
 )
 
 func TestESPNFixturesDeduplicateEventsAndDegradeOddsPerGame(t *testing.T) {
+	t.Parallel()
 	var requests []transport.ValidatedRequest
 	executor := providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		requests = append(requests, request)
@@ -40,6 +41,7 @@ func TestESPNFixturesDeduplicateEventsAndDegradeOddsPerGame(t *testing.T) {
 }
 
 func TestESPNMalformedOddsBecomeBoundedIssue(t *testing.T) {
+	t.Parallel()
 	executor := providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		if strings.Contains(request.URL(), "scoreboard") {
 			return fixtureResponse(t, "testdata/espn/scoreboard-standard.json"), nil
@@ -54,6 +56,7 @@ func TestESPNMalformedOddsBecomeBoundedIssue(t *testing.T) {
 }
 
 func TestESPNEmptyIncompleteMalformedAndZeroLineFixtures(t *testing.T) {
+	t.Parallel()
 	for _, fixture := range []string{"scoreboard-empty.json", "scoreboard-incomplete.json"} {
 		client := espnFixtureClient(t, fixture, "odds-empty.json", nil)
 		lines, err := client.FetchGameLines(time.Unix(2_000_000_000, 0))
@@ -73,6 +76,7 @@ func TestESPNEmptyIncompleteMalformedAndZeroLineFixtures(t *testing.T) {
 }
 
 func TestESPNIdentifiersAreEscapedAsPathSegments(t *testing.T) {
+	t.Parallel()
 	scoreboard := []byte(`{"events":[{"id":"event/one","competitions":[{"id":"competition?one","competitors":[{"homeAway":"away","team":{"displayName":"Away"}},{"homeAway":"home","team":{"displayName":"Home"}}]}]}]}`)
 	var oddsURL string
 	client := espnFixtureClient(t, "", "odds-empty.json", func(request transport.ValidatedRequest) *transport.Response {
@@ -92,6 +96,7 @@ func TestESPNIdentifiersAreEscapedAsPathSegments(t *testing.T) {
 }
 
 func TestESPNFirstEventIdentityWinsEvenWhenIncomplete(t *testing.T) {
+	t.Parallel()
 	responses := [][]byte{
 		[]byte(`{"events":[{"id":"same-event","competitions":[]}]}`),
 		[]byte(`{"events":[{"id":"same-event","competitions":[{"id":"competition","competitors":[{"homeAway":"away","team":{"displayName":"Away"}},{"homeAway":"home","team":{"displayName":"Home"}}]}]}]}`),

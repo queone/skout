@@ -8,6 +8,7 @@ import (
 )
 
 func TestStatcastReplacementPreservesScopesAndPrefersYahooIdentity(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "statcast.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -40,6 +41,7 @@ INSERT INTO statcast_seasons(player_id,season,stat_group,pa,bbe,fastball_velo,fe
 }
 
 func TestStatcastReplacementWritesEachGroupToTheRoleMatchingTwoWayRow(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "twoway.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +74,7 @@ INSERT INTO players(id,yahoo_player_id,mlbam_id,name,position_type,mlbam_match_s
 }
 
 func TestStatcastValidationAndInjectedFailureRetainPriorSnapshot(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "rollback.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)

@@ -13,6 +13,7 @@ import (
 )
 
 func TestUpdateStatusRendersEveryConventionValue(t *testing.T) {
+	t.Parallel()
 	checkedAt := time.Date(2026, 10, 29, 15, 4, 5, 0, time.UTC)
 	checked := checkedAt.Local().Format(time.DateTime)
 	notice := "v0.16.0 available; run go install github.com/queone/skout/cmd/skout@v0.16.0"
@@ -48,6 +49,7 @@ func TestUpdateStatusRendersEveryConventionValue(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME and XDG_CACHE_HOME for the process
 func TestUpdateOptionsKeepCacheBesideProviderCacheRoot(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", "")
@@ -68,6 +70,7 @@ func TestUpdateOptionsKeepCacheBesideProviderCacheRoot(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME, XDG_CACHE_HOME, and NO_UPDATE_CHECK for the process
 func TestUpdateCheckReportsUnknownWithoutCacheDirectory(t *testing.T) {
 	t.Setenv("HOME", "")
 	t.Setenv("XDG_CACHE_HOME", "")
@@ -81,6 +84,7 @@ func TestUpdateCheckReportsUnknownWithoutCacheDirectory(t *testing.T) {
 	}
 }
 
+//gavel:serial sets HOME, XDG_CACHE_HOME, and NO_UPDATE_CHECK for the process
 func TestUpdateCheckSkipsWithoutNetworkWhenOptedOutOrUnreleased(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", "")

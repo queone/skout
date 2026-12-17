@@ -62,6 +62,7 @@ func fantasyAppStoreWithClock(t *testing.T, clock store.Clock) *store.Store {
 }
 
 func TestFantasyServiceRosterTotalsPoolAndEffectiveLeague(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -85,6 +86,7 @@ func TestFantasyServiceRosterTotalsPoolAndEffectiveLeague(t *testing.T) {
 }
 
 func TestFantasyCommandsEnforceTheSixHourAutoSyncGate(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&now})
 	defer database.Close()
@@ -116,6 +118,7 @@ func TestFantasyCommandsEnforceTheSixHourAutoSyncGate(t *testing.T) {
 }
 
 func TestAutoSyncFailureFallsBackToLocalDataOrGuidesAnEmptyStore(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&now})
 	defer database.Close()
@@ -151,6 +154,7 @@ func TestAutoSyncFailureFallsBackToLocalDataOrGuidesAnEmptyStore(t *testing.T) {
 }
 
 func TestRosterOverlaysLiveSlotsAndKeepsStoredSlotsOnFailure(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	live := domain.RosterWeekStats{TeamKey: "mlb.l.1.t.1", Week: 7, Players: []domain.PlayerWeekStats{
 		{YahooPlayerID: 101, Name: "Ada Hitter", Team: "NYY", PositionType: "B", SlotPosition: domain.PositionBench},
@@ -184,6 +188,7 @@ func TestRosterOverlaysLiveSlotsAndKeepsStoredSlotsOnFailure(t *testing.T) {
 }
 
 func TestFantasyLiveReadsReuseSnapshotsWithinTheWindow(t *testing.T) {
+	t.Parallel()
 	current := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&current})
 	defer database.Close()
@@ -231,6 +236,7 @@ func TestFantasyLiveReadsReuseSnapshotsWithinTheWindow(t *testing.T) {
 }
 
 func TestArchivedSeasonReadsServeLocalRowsAndLabelOutput(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2027, 5, 1, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -268,6 +274,7 @@ func TestArchivedSeasonReadsServeLocalRowsAndLabelOutput(t *testing.T) {
 }
 
 func TestSeasonScopedLeagueResolvesLiveArchivedAndMissingSeasons(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2027, 5, 1, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -285,6 +292,7 @@ func TestSeasonScopedLeagueResolvesLiveArchivedAndMissingSeasons(t *testing.T) {
 }
 
 func TestFantasyDetailSnapshotsAndUsesOnlyItsStaleFallback(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -314,6 +322,7 @@ func TestFantasyDetailSnapshotsAndUsesOnlyItsStaleFallback(t *testing.T) {
 }
 
 func TestFantasySelectionAndWaiverFallbacksAreDeterministic(t *testing.T) {
+	t.Parallel()
 	teams := []store.StoredFantasyTeam{{TeamKey: "a", Name: "Alpha", ManagerName: "Sam"}, {TeamKey: "b", Name: "Beta", ManagerName: "Sammy"}}
 	if _, err := selectFantasyTeam(teams, "missing", ""); err == nil || !strings.Contains(err.Error(), "no team") {
 		t.Fatalf("missing error=%v", err)
@@ -330,6 +339,7 @@ func TestFantasySelectionAndWaiverFallbacksAreDeterministic(t *testing.T) {
 }
 
 func TestFantasyDetailStaysWithinCommandRoleAndPreservesLogsWithoutSchedule(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -350,6 +360,7 @@ func TestFantasyDetailStaysWithinCommandRoleAndPreservesLogsWithoutSchedule(t *t
 }
 
 func TestHitterDetailPreservesEveryCalendarDayBeforeTodaysGameStarts(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -374,6 +385,7 @@ func TestHitterDetailPreservesEveryCalendarDayBeforeTodaysGameStarts(t *testing.
 }
 
 func TestOptionalFantasyContextIsolationRunningStateAndConfirmedLineupGate(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	defer database.Close()
@@ -423,6 +435,7 @@ func TestOptionalFantasyContextIsolationRunningStateAndConfirmedLineupGate(t *te
 }
 
 func TestFantasySortAliasesAndRecentProjectionBlend(t *testing.T) {
+	t.Parallel()
 	one, two := int64(1), int64(2)
 	low, high := .300, .400
 	players := []domain.StoredFantasyPlayer{{YahooPlayerID: &one, Name: "Rank One", Role: "B", Rank: &one, HittingAdvanced: [8]*float64{&low}}, {YahooPlayerID: &two, Name: "Rank Two", Role: "B", Rank: &two, HittingAdvanced: [8]*float64{&high}}}
@@ -441,6 +454,7 @@ func TestFantasySortAliasesAndRecentProjectionBlend(t *testing.T) {
 }
 
 func TestRecentProjectionWindowsIgnoreGamesOlderThanTheirThreshold(t *testing.T) {
+	t.Parallel()
 	hitter := domain.StoredFantasyPlayer{Role: "B"}
 	hitterProjection := store.ProjectionRow{PA: 100, R: 10, AVG: .250, OBP: .300, SLG: .400}
 	hitterRecent := []domain.PlayerGameLog{

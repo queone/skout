@@ -42,6 +42,7 @@ func (input *flushAwareReader) Read(buffer []byte) (int, error) {
 }
 
 func TestMLBScheduleDebugTimingUsesInjectedClockAndWriter(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	measured := now
 	var output bytes.Buffer
@@ -77,6 +78,7 @@ func TestMLBScheduleDebugTimingUsesInjectedClockAndWriter(t *testing.T) {
 }
 
 func TestMLBOptionalOwnershipConfigMatchesFrozenFallback(t *testing.T) {
+	t.Parallel()
 	if key := optionalCurrentTeamKey(func() (config.Config, error) { return config.Config{}, errors.New("malformed") }); key != "" {
 		t.Fatalf("fallback key=%q", key)
 	}
@@ -86,6 +88,7 @@ func TestMLBOptionalOwnershipConfigMatchesFrozenFallback(t *testing.T) {
 }
 
 func TestMLBTeamsUsesFreshSnapshotsForceAndStaleFallback(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 5, 15, 12, 0, 0, 0, time.UTC)
 	database, err := store.OpenAtWithClock(filepath.Join(t.TempDir(), "mlb.db"), appClock{now})
 	if err != nil {
@@ -142,6 +145,7 @@ func TestMLBTeamsUsesFreshSnapshotsForceAndStaleFallback(t *testing.T) {
 }
 
 func TestMLBResolutionAggregationSlateAndTimeAreDeterministic(t *testing.T) {
+	t.Parallel()
 	teams := []domain.Team{{ID: 1, Name: "New York Yankees", Location: "New York", ClubName: "Yankees", Abbreviation: "NYY", LeagueID: 103}, {ID: 2, Name: "New York Mets", Location: "New York", ClubName: "Mets", Abbreviation: "NYM", LeagueID: 104}}
 	service := &MLBService{InputTerminal: false, PromptTerminal: false}
 	if resolved, err := service.resolveTeams(teams, "mets"); err != nil || resolved[0].ID != 2 {
@@ -165,6 +169,7 @@ func TestMLBResolutionAggregationSlateAndTimeAreDeterministic(t *testing.T) {
 }
 
 func TestMLBSlateDoubleheaderOccurrenceUsesProviderOrderWithoutMutatingGames(t *testing.T) {
+	t.Parallel()
 	games := []providers.ScheduleGame{
 		{GameID: 2, GameDate: "2026-05-15T23:05:00Z", AwayTeamName: "Away", HomeTeamName: "Home"},
 		{GameID: 1, GameDate: "2026-05-15T18:05:00Z", AwayTeamName: "Away", HomeTeamName: "Home"},
@@ -191,6 +196,7 @@ func TestMLBSlateDoubleheaderOccurrenceUsesProviderOrderWithoutMutatingGames(t *
 }
 
 func TestMLBInteractiveResolutionFlushesPromptBeforeReading(t *testing.T) {
+	t.Parallel()
 	teams := []domain.Team{{ID: 1, Name: "New York Yankees", Location: "New York", ClubName: "Yankees", Abbreviation: "NYY"}, {ID: 2, Name: "New York Mets", Location: "New York", ClubName: "Mets", Abbreviation: "NYM"}}
 	prompt := &flushBuffer{}
 	input := &flushAwareReader{source: strings.NewReader("2\n"), prompt: prompt}
@@ -212,6 +218,7 @@ func TestMLBInteractiveResolutionFlushesPromptBeforeReading(t *testing.T) {
 }
 
 func TestCachedSnapshotRetainsLastCompletePayloadAfterFailure(t *testing.T) {
+	t.Parallel()
 	now := time.Unix(2_000_000_000, 0)
 	database, err := store.OpenAtWithClock(filepath.Join(t.TempDir(), "cache.db"), appClock{now})
 	if err != nil {

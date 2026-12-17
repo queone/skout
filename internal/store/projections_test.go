@@ -9,6 +9,7 @@ import (
 )
 
 func TestProjectionBlendUsesFrozenWeightsAndAvailableSourceNormalization(t *testing.T) {
+	t.Parallel()
 	rows := []ProjectionWrite{
 		{MLBAMID: 1, Season: 2026, Source: "steamer", StatGroup: "batting", PA: 100, HR: 10},
 		{MLBAMID: 1, Season: 2026, Source: "zips", StatGroup: "batting", PA: 200, HR: 20},
@@ -43,6 +44,7 @@ func TestProjectionBlendUsesFrozenWeightsAndAvailableSourceNormalization(t *test
 }
 
 func TestFanGraphsReplacementIsAtomicAndIsolatedBySeason(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "fangraphs.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -97,6 +99,7 @@ INSERT INTO fangraphs_batted_ball(player_id,season,fb_pct,hr_fb_pct,fetched_at) 
 }
 
 func TestECRReplacementUsesPrimaryFallbackAndRollbackRules(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "ecr.db"))
 	if err != nil {
 		t.Fatal(err)

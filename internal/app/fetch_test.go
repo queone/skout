@@ -24,6 +24,7 @@ func (executor *appExecutor) Execute(request transport.ValidatedRequest) (transp
 }
 
 func TestFetchPinsAliasesHeadersBoundsAndDeterministicOutput(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		host    string
 		origin  string
@@ -54,6 +55,7 @@ func TestFetchPinsAliasesHeadersBoundsAndDeterministicOutput(t *testing.T) {
 }
 
 func TestFetchPreservesValidTextAndReplacesInvalidUTF8LikeFrozenRenderer(t *testing.T) {
+	t.Parallel()
 	executor := &appExecutor{response: transport.Response{Status: 200, Body: []byte{'a', 0, 'b', 0xff, 0xff, 'c', 0xe2, 0x82}}}
 	output, err := Fetch(transport.New(executor), "0.2.0", "mlb", "/path")
 	if err != nil {
@@ -65,6 +67,7 @@ func TestFetchPreservesValidTextAndReplacesInvalidUTF8LikeFrozenRenderer(t *test
 }
 
 func TestFetchRejectsUnknownAndOriginEscapingPathsBeforeDispatch(t *testing.T) {
+	t.Parallel()
 	executor := &appExecutor{}
 	for _, test := range []struct {
 		host, path, want string

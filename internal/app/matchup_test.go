@@ -49,6 +49,7 @@ func matchupServiceForTest(t *testing.T, now time.Time) *MatchupService {
 }
 
 func TestMatchupDefaultFetchesRedzoneOncePersistsExactSnapshotsAndOverlays(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -68,6 +69,7 @@ func TestMatchupDefaultFetchesRedzoneOncePersistsExactSnapshotsAndOverlays(t *te
 }
 
 func TestMatchupPrefetchesScheduleAndOddsBeforeYahooCompletes(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -90,6 +92,7 @@ func TestMatchupPrefetchesScheduleAndOddsBeforeYahooCompletes(t *testing.T) {
 }
 
 func TestScheduledGamesWithLinescoreStubsShowGameTimesNotEmptyStatus(t *testing.T) {
+	t.Parallel()
 	players := []domain.PlayerWeekStats{
 		{YahooPlayerID: 101, Name: "Ada Hitter", Team: "NYY", PositionType: "B"},
 		{YahooPlayerID: 102, Name: "Live Hitter", Team: "BOS", PositionType: "B"},
@@ -108,6 +111,7 @@ func TestScheduledGamesWithLinescoreStubsShowGameTimesNotEmptyStatus(t *testing.
 }
 
 func TestMatchupGameStatusKeepsInjuredAndInactiveLabels(t *testing.T) {
+	t.Parallel()
 	players := []domain.PlayerWeekStats{
 		{YahooPlayerID: 101, Name: "Injured Hitter", Team: "NYY", PositionType: "B", SlotPosition: domain.PositionInjuredList, InjuryStatus: "IL15"},
 		{YahooPlayerID: 102, Name: "Inactive Hitter", Team: "NYY", PositionType: "B", SlotPosition: domain.PositionBench, InjuryStatus: "NA"},
@@ -127,6 +131,7 @@ func TestMatchupGameStatusKeepsInjuredAndInactiveLabels(t *testing.T) {
 }
 
 func TestMatchupRosterStatusLabelsReplaceBareInjuredListLabels(t *testing.T) {
+	t.Parallel()
 	ids := []int64{101, 102, 103}
 	local := []domain.StoredFantasyPlayer{{YahooPlayerID: &ids[0], Status: "IL15"}, {YahooPlayerID: &ids[1], Status: "IL60"}, {YahooPlayerID: &ids[2], Status: "IL10"}}
 	players := []domain.PlayerWeekStats{
@@ -142,6 +147,7 @@ func TestMatchupRosterStatusLabelsReplaceBareInjuredListLabels(t *testing.T) {
 }
 
 func TestMatchupEnforcesTheSixHourAutoSyncGate(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -159,6 +165,7 @@ func TestMatchupEnforcesTheSixHourAutoSyncGate(t *testing.T) {
 }
 
 func TestArchivedSeasonMatchupServesStoredWeeklyPayloadsWithoutProviders(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2027, 5, 1, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	feed := matchupFeed()
@@ -198,6 +205,7 @@ func TestArchivedSeasonMatchupServesStoredWeeklyPayloadsWithoutProviders(t *test
 }
 
 func TestMatchupValidationPrecedesProvidersAndNamedTeamPersistsOnlyOnSuccess(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -216,6 +224,7 @@ func TestMatchupValidationPrecedesProvidersAndNamedTeamPersistsOnlyOnSuccess(t *
 	}
 }
 
+//gavel:serial sets HOME for the process
 func TestMatchupLeagueOverridePreventsTeamPersistence(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	if err := productionMatchupTeamPersister(true)("mlb.l.1.t.2"); err != nil {
@@ -235,6 +244,7 @@ func TestMatchupLeagueOverridePreventsTeamPersistence(t *testing.T) {
 }
 
 func TestMatchupFreshnessBoundaryAndLocalFallback(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -268,6 +278,7 @@ func TestMatchupFreshnessBoundaryAndLocalFallback(t *testing.T) {
 }
 
 func TestMatchupReusesViewOddsAndDailyOverlayWithinTheWindow(t *testing.T) {
+	t.Parallel()
 	current := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&current})
 	feed := matchupFeed()
@@ -298,6 +309,7 @@ func TestMatchupReusesViewOddsAndDailyOverlayWithinTheWindow(t *testing.T) {
 }
 
 func TestDailyOverlayStartsBothProviderReadsBeforeApplyingEither(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -326,6 +338,7 @@ func TestDailyOverlayStartsBothProviderReadsBeforeApplyingEither(t *testing.T) {
 }
 
 func TestHistoricalMatchupPrefersCompleteSnapshotsWithoutProviders(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -356,6 +369,7 @@ func TestHistoricalMatchupPrefersCompleteSnapshotsWithoutProviders(t *testing.T)
 }
 
 func TestMatchupDoesNotPersistSelectionOrUseYahooFallbackForMLBFailure(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -371,6 +385,7 @@ func TestMatchupDoesNotPersistSelectionOrUseYahooFallbackForMLBFailure(t *testin
 }
 
 func TestMatchupGameContextAppliesUniqueLineupAndProbableMarkers(t *testing.T) {
+	t.Parallel()
 	pitcher := int64(1002)
 	players := []domain.PlayerWeekStats{{YahooPlayerID: 101, Name: "Ada Hitter", Team: "NYY", PositionType: "B"}, {YahooPlayerID: 102, Name: "Ace Pitcher", Team: "NYY", PositionType: "P"}}
 	games := []providers.ScheduleGame{{AwayTeamID: 147, HomeTeamID: 111, DetailedState: "Scheduled", AwayLineup: []providers.LineupPlayer{{PersonID: 1001}}, AwayProbablePitcherID: &pitcher}}
@@ -381,6 +396,7 @@ func TestMatchupGameContextAppliesUniqueLineupAndProbableMarkers(t *testing.T) {
 }
 
 func TestDailyYahooFixtureNormalizesSelectedDateRoster(t *testing.T) {
+	t.Parallel()
 	payload, err := os.ReadFile("../providers/testdata/yahoo/daily-stats.json")
 	if err != nil {
 		t.Fatal(err)
@@ -399,6 +415,7 @@ func leagueMatchupRows() []domain.Matchup {
 }
 
 func TestLeagueMatchupsFetchesScoreboardOncePersistsAndReusesWithinWindow(t *testing.T) {
+	t.Parallel()
 	current := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&current})
 	calls := 0
@@ -434,6 +451,7 @@ func TestLeagueMatchupsFetchesScoreboardOncePersistsAndReusesWithinWindow(t *tes
 }
 
 func TestLeagueMatchupsServesStaleSnapshotAndNamesSyncWhenNoneExists(t *testing.T) {
+	t.Parallel()
 	current := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&current})
 	payload, err := json.Marshal(leagueMatchupRows())
@@ -469,6 +487,7 @@ func TestLeagueMatchupsServesStaleSnapshotAndNamesSyncWhenNoneExists(t *testing.
 }
 
 func TestLeagueMatchupsRejectsBadWeeksAndServesArchivedSeasonWithoutProviders(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2027, 5, 1, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStore(t, now)
 	payload, err := json.Marshal(leagueMatchupRows())
@@ -499,6 +518,7 @@ func TestLeagueMatchupsRejectsBadWeeksAndServesArchivedSeasonWithoutProviders(t 
 }
 
 func TestLeagueMatchupsEnforcesTheSixHourAutoSyncGate(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := &MatchupService{
 		Store: fantasyAppStore(t, now), League: "mlb.l.1", TeamKey: "mlb.l.1.t.1", Season: 2026,
@@ -520,6 +540,7 @@ func TestLeagueMatchupsEnforcesTheSixHourAutoSyncGate(t *testing.T) {
 }
 
 func TestMatchupDayLabelFollowsTheDisplayedPeriod(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -569,6 +590,7 @@ func scoreboardRowsWithRuns(feed providers.RedzoneFeed, mine, opponent string) [
 }
 
 func TestDailyMatchupScoreboardRowComesFromTheWeeklyScoreboard(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	service := matchupServiceForTest(t, now)
 	defer service.Close()
@@ -597,6 +619,7 @@ func TestDailyMatchupScoreboardRowComesFromTheWeeklyScoreboard(t *testing.T) {
 }
 
 func TestDailyScoreboardOverlayReusesTheWeeklySnapshotAndFallsBackStale(t *testing.T) {
+	t.Parallel()
 	current := time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC)
 	database := fantasyAppStoreWithClock(t, adjustableClock{&current})
 	feed := matchupFeed()

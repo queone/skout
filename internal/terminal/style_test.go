@@ -6,6 +6,7 @@ import (
 )
 
 func TestSelectColorModeUsesTerminalAndEnvironmentEvidence(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name    string
 		context ColorContext
@@ -30,6 +31,7 @@ func TestSelectColorModeUsesTerminalAndEnvironmentEvidence(t *testing.T) {
 }
 
 func TestStyleRolesAreExactAndPlainModeHasNoANSI(t *testing.T) {
+	t.Parallel()
 	if got, want := Title("skout", Color), "\x1b[1;38;5;231mskout\x1b[0m"; got != want {
 		t.Errorf("Title() = %q, want %q", got, want)
 	}
@@ -93,6 +95,7 @@ func TestStyleRolesAreExactAndPlainModeHasNoANSI(t *testing.T) {
 }
 
 func TestLineupIndicatorImplementsAllColorStates(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name               string
 		favorable, subdued bool

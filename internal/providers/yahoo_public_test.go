@@ -19,6 +19,7 @@ import (
 )
 
 func TestYahooRedzoneFixtureNormalizesCompleteLeagueAndAggregatesMatchup(t *testing.T) {
+	t.Parallel()
 	requests := []transport.ValidatedRequest{}
 	client := NewProductionYahooPublicClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		requests = append(requests, request)
@@ -73,6 +74,7 @@ func TestYahooRedzoneFixtureNormalizesCompleteLeagueAndAggregatesMatchup(t *test
 }
 
 func TestYahooPublicSourceUsesExactCredentialFreePathsAndDormantDailyMethod(t *testing.T) {
+	t.Parallel()
 	requests := []transport.ValidatedRequest{}
 	var requestsMu sync.Mutex
 	settingsResponse := fixtureResponse(t, "testdata/yahoo/league-settings.json")
@@ -156,6 +158,7 @@ func TestYahooPublicSourceUsesExactCredentialFreePathsAndDormantDailyMethod(t *t
 }
 
 func TestYahooPublicRanksAndTransactionsRequireCompletePublicResponses(t *testing.T) {
+	t.Parallel()
 	requests := 0
 	client := NewProductionYahooPublicClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		requests++
@@ -184,6 +187,7 @@ func TestYahooPublicRanksAndTransactionsRequireCompletePublicResponses(t *testin
 }
 
 func TestYahooPublicLeagueKeysEndpointsBoundsAndFailures(t *testing.T) {
+	t.Parallel()
 	for input, want := range map[string][2]string{
 		"170874":        {"170874", "mlb.l.170874"},
 		"mlb.l.170874":  {"170874", "mlb.l.170874"},
@@ -230,6 +234,7 @@ func TestYahooPublicLeagueKeysEndpointsBoundsAndFailures(t *testing.T) {
 }
 
 func TestYahooFreeAgentPaginationDeduplicatesAndRejectsAnUnboundedCollection(t *testing.T) {
+	t.Parallel()
 	page := func(start, count int) []byte {
 		players := make([]map[string]any, count)
 		for index := range players {
@@ -269,6 +274,7 @@ func TestYahooFreeAgentPaginationDeduplicatesAndRejectsAnUnboundedCollection(t *
 }
 
 func TestYahooLeagueRostersBoundsConcurrencyAndSerializesProgress(t *testing.T) {
+	t.Parallel()
 	teamOrder := []int{8, 1, 7, 2, 6, 3, 5, 4}
 	teamKeys := make([]string, len(teamOrder))
 	for index, teamID := range teamOrder {
@@ -351,6 +357,7 @@ func TestYahooLeagueRostersBoundsConcurrencyAndSerializesProgress(t *testing.T) 
 }
 
 func TestYahooLeagueRostersStopsSchedulingAndReturnsNoPartialResultAfterFailure(t *testing.T) {
+	t.Parallel()
 	teamKeys := make([]string, 10)
 	for index := range teamKeys {
 		teamKeys[index] = fmt.Sprintf("mlb.l.1.t.%d", index+1)

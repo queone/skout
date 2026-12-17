@@ -16,6 +16,7 @@ import (
 )
 
 func TestResetAbsentCancellationAndAffirmativeContracts(t *testing.T) {
+	t.Parallel()
 	t.Run("absent", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "skout.db")
 		var output resetFlushBuffer
@@ -85,6 +86,7 @@ func TestResetAbsentCancellationAndAffirmativeContracts(t *testing.T) {
 }
 
 func TestResetSidecarOnlyVanishedAndColorResults(t *testing.T) {
+	t.Parallel()
 	t.Run("sidecar only", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "skout.db")
 		if err := os.WriteFile(path+"-wal", []byte("wal"), 0o600); err != nil {
@@ -136,6 +138,7 @@ func TestResetSidecarOnlyVanishedAndColorResults(t *testing.T) {
 }
 
 func TestResetRejectsUnsafeTargetsBeforePrompt(t *testing.T) {
+	t.Parallel()
 	tests := map[string]func(*testing.T, string){
 		"directory": func(t *testing.T, path string) {
 			if err := os.Mkdir(path, 0o700); err != nil {
@@ -213,6 +216,7 @@ func TestResetRejectsUnsafeTargetsBeforePrompt(t *testing.T) {
 }
 
 func TestResetRefusesSharedDatabaseOwnersBeforeAndAfterPrompt(t *testing.T) {
+	t.Parallel()
 	t.Run("preflight", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "skout.db")
 		if err := os.WriteFile(path, []byte("database"), 0o600); err != nil {
@@ -254,6 +258,7 @@ func TestResetRefusesSharedDatabaseOwnersBeforeAndAfterPrompt(t *testing.T) {
 }
 
 func TestResetDeletionOrderAndPartialRecovery(t *testing.T) {
+	t.Parallel()
 	t.Run("success", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "skout.db")
 		family := resetDatabaseFamily(path)
@@ -314,6 +319,7 @@ func TestResetDeletionOrderAndPartialRecovery(t *testing.T) {
 }
 
 func TestResetPropagatesInspectionInputOutputAndGuardFailures(t *testing.T) {
+	t.Parallel()
 	t.Run("inspection", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "skout.db")
 		if err := os.WriteFile(path, []byte("database"), 0o600); err != nil {
@@ -411,6 +417,7 @@ func TestResetPropagatesInspectionInputOutputAndGuardFailures(t *testing.T) {
 	})
 }
 
+//gavel:serial sets HOME for the process
 func TestResetProductionReportsPathResolutionFailure(t *testing.T) {
 	t.Setenv("HOME", "")
 	var output bytes.Buffer

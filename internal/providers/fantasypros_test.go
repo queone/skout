@@ -8,6 +8,7 @@ import (
 )
 
 func TestFantasyProsFixtureParsesRanksAndYahooIdentities(t *testing.T) {
+	t.Parallel()
 	rows, err := ParseFantasyProsECR(string(fixtureResponse(t, "testdata/fantasypros/ecr.html").Body))
 	if err != nil || len(rows) != 2 {
 		t.Fatalf("rows=%#v err=%v", rows, err)
@@ -18,6 +19,7 @@ func TestFantasyProsFixtureParsesRanksAndYahooIdentities(t *testing.T) {
 }
 
 func TestFantasyProsRejectsMalformedPagesAndEnforcesCoverage(t *testing.T) {
+	t.Parallel()
 	for _, page := range []string{"<html>changed</html>", `<script>var ecrData = {"players":[}</script>`, `<script>var ecrData = {"players":[]};</script>`, `<script>var ecrData = {"players":[{"player_name":"","rank_ecr":1}]};</script>`} {
 		if _, err := ParseFantasyProsECR(page); err == nil {
 			t.Errorf("invalid page succeeded: %s", page)
@@ -33,6 +35,7 @@ func TestFantasyProsRejectsMalformedPagesAndEnforcesCoverage(t *testing.T) {
 }
 
 func TestFantasyProsClientUsesBoundedPublicPage(t *testing.T) {
+	t.Parallel()
 	var captured transport.ValidatedRequest
 	client := NewFantasyProsClient(transport.New(providerExecutor{execute: func(request transport.ValidatedRequest) (transport.Response, error) {
 		captured = request

@@ -7,6 +7,7 @@ import (
 )
 
 func TestSeasonCompletenessStatesAndPipelineInvalidation(t *testing.T) {
+	t.Parallel()
 	clock := &adjustableStoreClock{value: time.Unix(100, 0)}
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "seasons.db"), clock)
 	if err != nil {
@@ -56,6 +57,7 @@ func TestSeasonCompletenessStatesAndPipelineInvalidation(t *testing.T) {
 }
 
 func TestSeasonInjectedWriteFailurePreservesPriorRow(t *testing.T) {
+	t.Parallel()
 	clock := &adjustableStoreClock{value: time.Unix(100, 0)}
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "season-rollback.db"), clock)
 	if err != nil {

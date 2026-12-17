@@ -8,6 +8,7 @@ import (
 )
 
 func TestSyncRunLifecycleUsesDeterministicCountsAndOneCompletion(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "runs.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)

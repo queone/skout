@@ -118,6 +118,7 @@ func (fixture *blockingYahooHistory) RosterWeekStats(team string, week int) (dom
 }
 
 func TestSyncCompleteDegradedAndDurableSelectionWorkflow(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	database, err := store.OpenAt(filepath.Join(root, "skout.db"))
 	if err != nil {
@@ -173,6 +174,7 @@ func (fixture countingYahooFixture) LeagueSettings(league string) (providers.Lea
 }
 
 func TestAutomaticOriginSyncSkipsFreshItemsWhileManualStillForces(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	database, err := store.OpenAt(filepath.Join(root, "skout.db"))
 	if err != nil {
@@ -221,6 +223,7 @@ func (fixture finishedYahooFixture) LeagueSettings(league string) (providers.Lea
 }
 
 func TestSyncArchivesTheLeagueAfterItsFinalSeasonEndSnapshotAndThenSkipsIt(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	database, err := store.OpenAt(filepath.Join(root, "skout.db"))
 	if err != nil {
@@ -273,6 +276,7 @@ func TestSyncArchivesTheLeagueAfterItsFinalSeasonEndSnapshotAndThenSkipsIt(t *te
 }
 
 func TestSyncYahooFailureRetainsPriorSnapshotAndConfiguration(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	database, err := store.OpenAt(filepath.Join(root, "skout.db"))
 	if err != nil {
@@ -315,6 +319,7 @@ func TestSyncYahooFailureRetainsPriorSnapshotAndConfiguration(t *testing.T) {
 }
 
 func TestYahooSyncProgressRewritesOneTerminalRowAndLeavesRedirectedOutputPlain(t *testing.T) {
+	t.Parallel()
 	database, err := store.OpenAt(filepath.Join(t.TempDir(), "progress.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -363,6 +368,7 @@ func TestYahooSyncProgressRewritesOneTerminalRowAndLeavesRedirectedOutputPlain(t
 }
 
 func TestYahooTerminalFinalDispositionsAreCompleteAndIgnoreLateProgress(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name    string
 		outcome syncOutcome
@@ -396,6 +402,7 @@ func TestYahooTerminalFinalDispositionsAreCompleteAndIgnoreLateProgress(t *testi
 }
 
 func TestYahooInteractiveSelectionSuspendsAndRedrawsTerminalProgress(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	database, err := store.OpenAt(filepath.Join(root, "interactive.db"))
 	if err != nil {
@@ -427,6 +434,7 @@ func TestYahooInteractiveSelectionSuspendsAndRedrawsTerminalProgress(t *testing.
 }
 
 func TestYahooMatchupHistoryBoundsConcurrencySerializesProgressAndOrdersWeeks(t *testing.T) {
+	t.Parallel()
 	release := make(chan struct{})
 	started := make(chan int, 8)
 	source := &blockingYahooHistory{release: release, started: started}
@@ -486,6 +494,7 @@ func TestYahooMatchupHistoryBoundsConcurrencySerializesProgressAndOrdersWeeks(t 
 }
 
 func TestYahooMatchupHistoryStopsSchedulingAndProgressAfterFailure(t *testing.T) {
+	t.Parallel()
 	release := make(chan struct{})
 	started := make(chan int, 10)
 	source := &blockingYahooHistory{release: release, started: started, failWeek: 1}
@@ -522,6 +531,7 @@ func TestYahooMatchupHistoryStopsSchedulingAndProgressAfterFailure(t *testing.T)
 }
 
 func TestPrimaryTeamSelectionFlushesPromptAndReportsNoninteractiveErrors(t *testing.T) {
+	t.Parallel()
 	teams := []domain.FantasyTeam{{TeamKey: "l.t.1", Name: "New York"}, {TeamKey: "l.t.2", Name: "New Jersey"}}
 	for requested, want := range map[string]string{"l.t.1": "l.t.1", "NEW JERSEY": "l.t.2", "york": "l.t.1"} {
 		selected, err := SelectPrimaryTeam(teams, requested, false, nil, nil)
@@ -540,6 +550,7 @@ func TestPrimaryTeamSelectionFlushesPromptAndReportsNoninteractiveErrors(t *test
 }
 
 func TestSyncRejectsConcurrentLockAndRetainsLockFile(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	guard, err := acquireSyncGuard(root)
 	if err != nil {
@@ -562,6 +573,7 @@ func TestSyncRejectsConcurrentLockAndRetainsLockFile(t *testing.T) {
 }
 
 func TestBuildSyncStepsUsesFrozenOrderAndExcludesCommandTimeSources(t *testing.T) {
+	t.Parallel()
 	steps := buildSyncSteps(2026, time.Date(2026, 8, 25, 12, 0, 0, 0, time.UTC), syncSourceSet{})
 	labels := make([]string, 0, len(steps)+1)
 	labels = append(labels, "yahoo_public/fantasy")
@@ -589,6 +601,7 @@ func TestBuildSyncStepsUsesFrozenOrderAndExcludesCommandTimeSources(t *testing.T
 }
 
 func TestPitchingSyncWritesMergeOnlySuccessfulQualityStartCounts(t *testing.T) {
+	t.Parallel()
 	rows := []providers.BulkPitchingSplit{
 		{Player: providers.BulkPlayer{PersonID: 1, FullName: "One"}, Team: providers.BulkTeam{TeamID: 147}, Stat: providers.PitchingStats{GamesPitched: 9, GamesStarted: 8, QualityStarts: 3, InningsPitched: "51.2"}},
 		{Player: providers.BulkPlayer{PersonID: 2, FullName: "Two"}, Team: providers.BulkTeam{TeamID: 111}, Stat: providers.PitchingStats{GamesPitched: 7, GamesStarted: 6, QualityStarts: 4, InningsPitched: "40.0"}},
@@ -600,6 +613,7 @@ func TestPitchingSyncWritesMergeOnlySuccessfulQualityStartCounts(t *testing.T) {
 }
 
 func TestIdentityCandidatesAndSeasonStatWritesUseCurrentMLBTeamCodes(t *testing.T) {
+	t.Parallel()
 	hitters := []providers.BulkHittingSplit{{Player: providers.BulkPlayer{PersonID: 672515, FullName: "Gabriel Moreno"}, Team: providers.BulkTeam{TeamID: 109}}}
 	pitchers := []providers.BulkPitchingSplit{{Player: providers.BulkPlayer{PersonID: 2, FullName: "Athletics Arm"}, Team: providers.BulkTeam{TeamID: 133}}}
 	hitting, pitching := hittingIdentityCandidates(hitters), pitchingIdentityCandidates(pitchers)
@@ -615,6 +629,7 @@ func TestIdentityCandidatesAndSeasonStatWritesUseCurrentMLBTeamCodes(t *testing.
 }
 
 func TestMLBRosterStepIsolatesTeamsRetainsFailuresAndRespectsRowFreshness(t *testing.T) {
+	t.Parallel()
 	database, err := store.OpenAt(filepath.Join(t.TempDir(), "rosters.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -670,6 +685,7 @@ func TestMLBRosterStepIsolatesTeamsRetainsFailuresAndRespectsRowFreshness(t *tes
 }
 
 func TestProductDocumentationMatchesTheExecutablePublicSurface(t *testing.T) {
+	t.Parallel()
 	root := filepath.Clean(filepath.Join("..", ".."))
 	read := func(name string) string {
 		t.Helper()
@@ -743,6 +759,7 @@ func TestProductDocumentationMatchesTheExecutablePublicSurface(t *testing.T) {
 }
 
 func TestRepositorySourcesAvoidExternalReferenceRuntimeAndDeveloperPaths(t *testing.T) {
+	t.Parallel()
 	root := filepath.Clean(filepath.Join("..", ".."))
 	developerPath := regexp.MustCompile(`(?:/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|[A-Za-z]:\\Users\\[^\\]+\\)`)
 	referenceName := "skout" + "-rust"

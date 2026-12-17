@@ -8,6 +8,7 @@ import (
 )
 
 func TestDatabaseGuardSharedExclusiveLifecycleAndPermissions(t *testing.T) {
+	t.Parallel()
 	databasePath := filepath.Join(t.TempDir(), "private", "skout.db")
 	first, err := AcquireDatabaseGuard(databasePath, DatabaseGuardShared)
 	if err != nil {
@@ -65,6 +66,7 @@ func TestDatabaseGuardSharedExclusiveLifecycleAndPermissions(t *testing.T) {
 }
 
 func TestDatabaseGuardRejectsUnsafePathsAndInvalidInputs(t *testing.T) {
+	t.Parallel()
 	if _, err := AcquireDatabaseGuard("", DatabaseGuardShared); err == nil {
 		t.Fatal("empty database path succeeded")
 	}

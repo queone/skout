@@ -29,6 +29,7 @@ func (executor *recordingExecutor) Execute(request ValidatedRequest) (Response, 
 }
 
 func TestValidationPrecedesInjectedDispatchAndProtectsSecrets(t *testing.T) {
+	t.Parallel()
 	executor := &recordingExecutor{}
 	client := New(executor)
 	bad := []Request{
@@ -58,6 +59,7 @@ func TestValidationPrecedesInjectedDispatchAndProtectsSecrets(t *testing.T) {
 }
 
 func TestProductionExecutorBoundsRedirectsHeadersAndUserAgent(t *testing.T) {
+	t.Parallel()
 	var calls int
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		calls++
@@ -128,6 +130,7 @@ func containsHeaderPair(headers []Header, name, value string) bool {
 }
 
 func TestInjectedExecutionFailureIsReturned(t *testing.T) {
+	t.Parallel()
 	want := errors.New("provider failed")
 	_, err := New(&recordingExecutor{err: want}).Execute(Request{Method: Get, URL: "https://example.com", Timeout: time.Second, BodyLimit: 1})
 	if !errors.Is(err, want) {
@@ -136,6 +139,7 @@ func TestInjectedExecutionFailureIsReturned(t *testing.T) {
 }
 
 func TestRedirectLimitCrossOriginStrippingAndErrorRedaction(t *testing.T) {
+	t.Parallel()
 	redirects := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		step, _ := strconv.Atoi(strings.TrimPrefix(request.URL.Path, "/"))
 		limit, _ := strconv.Atoi(request.URL.Query().Get("limit"))
@@ -175,6 +179,7 @@ func TestRedirectLimitCrossOriginStrippingAndErrorRedaction(t *testing.T) {
 }
 
 func TestProductionExecutorFollowsAllRedirectStatusesAndRejectsUnsafeTargets(t *testing.T) {
+	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.URL.Path == "/start" {
 			writer.Header().Set("Location", "/end")
@@ -210,6 +215,7 @@ func TestProductionExecutorFollowsAllRedirectStatusesAndRejectsUnsafeTargets(t *
 }
 
 func TestProductionExecutorEnforcesReadDeadlineAndStreamedLimit(t *testing.T) {
+	t.Parallel()
 	started := make(chan struct{})
 	deadlineServer := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		writer.WriteHeader(http.StatusOK)
@@ -236,6 +242,7 @@ func TestProductionExecutorEnforcesReadDeadlineAndStreamedLimit(t *testing.T) {
 }
 
 func TestProductionExecutionErrorsAndHeaderValuesDoNotExposeProviderBytes(t *testing.T) {
+	t.Parallel()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

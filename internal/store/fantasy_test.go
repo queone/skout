@@ -37,6 +37,7 @@ func fantasySnapshot(league string) FantasySnapshotWrite {
 }
 
 func TestFantasySnapshotIsAtomicScopedAndPreservesStablePlayerIDs(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "fantasy.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +82,7 @@ func TestFantasySnapshotIsAtomicScopedAndPreservesStablePlayerIDs(t *testing.T) 
 }
 
 func TestFantasyPlayersJoinsRichRoleDistinctEnrichmentAndActiveInjury(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "rich.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -123,6 +125,7 @@ INSERT INTO mlb_team_active_rosters(team_abbr,mlbam_id,primary_type,status,fetch
 }
 
 func TestArchivedLeagueFreezesSnapshotAndResolvesBySeason(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "archive.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -168,6 +171,7 @@ func TestArchivedLeagueFreezesSnapshotAndResolvesBySeason(t *testing.T) {
 }
 
 func TestFantasyPlayersForSeasonPinsStatsToTheArchivedSeason(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "pinned.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -196,6 +200,7 @@ INSERT INTO mlbam_season_stats(player_id,season,stat_group,g,pa,r,hr,rbi,sb,avg,
 }
 
 func TestFantasySnapshotRejectsIncompleteInputAndRollsBackInjectedFailure(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "rollback.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -226,6 +231,7 @@ func TestFantasySnapshotRejectsIncompleteInputAndRollsBackInjectedFailure(t *tes
 }
 
 func TestFantasySyncSnapshotRollsBackTablesAndWeeklyPayloadsTogether(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAt(filepath.Join(t.TempDir(), "weekly-rollback.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -258,6 +264,7 @@ func TestFantasySyncSnapshotRollsBackTablesAndWeeklyPayloadsTogether(t *testing.
 }
 
 func TestFantasyIdentityReconciliationIsExactUniqueRoleDistinctAndTimestamped(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "identities.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)
@@ -292,6 +299,7 @@ func TestFantasyIdentityReconciliationIsExactUniqueRoleDistinctAndTimestamped(t 
 }
 
 func TestFantasyIdentityReconciliationReleasesDuplicateSameRoleClaims(t *testing.T) {
+	t.Parallel()
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "claims.db"), testClock{time.Unix(2_000_000_000, 0)})
 	if err != nil {
 		t.Fatal(err)

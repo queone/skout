@@ -12,6 +12,7 @@ type adjustableStoreClock struct{ value time.Time }
 func (clock *adjustableStoreClock) Now() time.Time { return clock.value }
 
 func TestItemFreshnessGatesForceVersionAndRetainsPriorSuccess(t *testing.T) {
+	t.Parallel()
 	clock := &adjustableStoreClock{value: time.Unix(100, 0)}
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "freshness.db"), clock)
 	if err != nil {
@@ -82,6 +83,7 @@ func TestItemFreshnessGatesForceVersionAndRetainsPriorSuccess(t *testing.T) {
 }
 
 func TestRowFreshnessRetainsSuccessAndValidatesIdentity(t *testing.T) {
+	t.Parallel()
 	clock := &adjustableStoreClock{value: time.Unix(100, 0)}
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "rows.db"), clock)
 	if err != nil {
@@ -137,6 +139,7 @@ func TestRowFreshnessRetainsSuccessAndValidatesIdentity(t *testing.T) {
 }
 
 func TestFreshnessInjectedWriteFailureRollsBack(t *testing.T) {
+	t.Parallel()
 	clock := &adjustableStoreClock{value: time.Unix(100, 0)}
 	database, err := OpenAtWithClock(filepath.Join(t.TempDir(), "rollback.db"), clock)
 	if err != nil {
