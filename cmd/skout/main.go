@@ -9,7 +9,7 @@ import (
 	"github.com/queone/skout/internal/terminal"
 )
 
-const programVersion = "0.17.2"
+const programVersion = "0.17.3"
 
 func main() {
 	context := cli.Context{
