@@ -8,7 +8,7 @@ The full text up to v0.17.0, with the blocks that some bullets here refer to, is
 ## v0.17.1
 
 Decisions:
-- The Director adopted `gavel` v0.65.0, so `history.md` keeps only decisions and accepted risks.
+- skout adopts `gavel` v0.65.0, so `history.md` keeps only decisions and accepted risks.
 - Each top-level test calls `t.Parallel()`, except 9 that change process-wide state; those carry
   `//gavel:serial` with the reason, because the `gavel` build now requires one or the other.
 - A test that shares state is marked serial, not rewritten, so the change stays inside test files.
@@ -20,7 +20,7 @@ Risks:
 ## v0.17.0
 
 Decisions:
-- The Director put the store fix in scope, because the full build runs a test that failed at random on this
+- The store fix is in scope, because the full build runs a test that failed at random on this
   bug, about 1 run in 11.
 - Users can see the fix, so the release is a MINOR.
 
@@ -31,15 +31,15 @@ Risks:
 ## v0.16.3
 
 Decisions:
-- The Director moved skout from Govna to `gavel`, so the shared contract, guides, and `build.sh` come
+- skout moves from Govna to `gavel`, so the shared contract, guides, and `build.sh` come
   from `gavel`.
 - Users see no change, so the release is a PATCH.
 
 ## v0.16.0
 
 Decisions:
-- The Director chose gkit's `update` package over an in-repo port, as the program conventions name for Go programs.
-- The Director accepted the Go directive and SQLite driver upgrades that gkit `v0.96.0` brings.
+- skout uses gkit's `update` package over an in-repo port, as the program conventions name for Go programs.
+- The Go directive and SQLite driver upgrades that gkit `v0.96.0` brings are accepted.
 - Only `st` runs the check, so scripted commands stay free of update-check network requests.
 
 Risks:
